@@ -10,7 +10,8 @@ test("calcula capital pendiente e intereses vencidos con base en pagos confirmad
   const payments = [{ allocations: [{ scheduleId: "s1", principalPaid: 30000, interestPaid: 20000 }] }];
   const result = calculateRestructuringBalance({
     schedules, payments, includeAccruedInterest: true,
-    lateInterestTreatment: "NOT_APPLICABLE", lateInterestAmount: 0
+    lateInterestTreatment: "NOT_APPLICABLE", lateInterestAmount: 0,
+    asOf: new Date("2026-02-01T00:00:00Z")
   });
   assert.equal(result.principalOutstanding, 135000);
   assert.equal(result.accruedInterestOutstanding, 0);

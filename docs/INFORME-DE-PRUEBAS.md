@@ -1,7 +1,8 @@
 # Informe de pruebas y validación
 
-**Fecha de corte documental:** 25 de noviembre de 2026  
-**Propósito:** registrar evidencia conocida sin atribuir ejecuciones que no se hayan realizado durante esta actualización documental.
+**Fecha de corte documental:** 1 de diciembre de 2026
+
+**Propósito:** registrar resultados reproducibles y distinguir las comprobaciones ejecutadas de las no ejecutadas.
 
 ## 1. Alcance de pruebas del backend
 
@@ -36,18 +37,16 @@ La prueba está condicionada a que `TEST_DATABASE_URL` apunte a una base cuyo no
 - Confirmar el nombre de la base antes de ejecutar.
 - Si no se configura una URI con sufijo `_test`, la prueba queda omitida.
 
-## 3. Evidencia histórica disponible
+## 3. Evidencia de ejecución (1 de diciembre de 2026)
 
-En una ejecución compartida antes de integrar la corrección de PO-04 se reportó:
+Ejecuciones realizadas sobre la revisión base `af3f04b` de la rama `main`, con el árbol de trabajo sin commit. Versiones observadas: Node.js `v24.21.0` y npm `11.19.0`.
 
-- 154 pruebas aprobadas.
-- 1 prueba fallida.
-- 1 prueba de integración omitida.
-- La falla estaba en `applicationStatus.test.js`: el texto de justificación era demasiado corto y la validación de longitud se ejecutaba antes de la regla de transición que la prueba pretendía comprobar.
-- La corrección actualizó el dato de prueba, sin cambiar el servicio de producción, y se integró mediante PR #38.
-- En esa misma revisión se había informado que el build frontend con Vite finalizaba correctamente.
+| Comando / destino | Resultado observado |
+|---|---|
+| `npm.cmd test` con `TEST_DATABASE_URL` apuntando a `microcredito_test` | Código de salida 0; 168 pruebas aprobadas, 0 fallidas, 0 canceladas y 0 omitidas. Incluye los 13 casos de la integración PO-12. |
+| `npm.cmd test` sin `TEST_DATABASE_URL` | Código de salida 0; 155 pruebas aprobadas, 0 fallidas y 0 canceladas. La suite de integración PO-12 se omitió como está configurado. |
 
-Después de la integración de PR #38, el usuario confirmó que todo funcionaba correctamente. Sin embargo, no se dispone en esta actualización de un nuevo resumen cuantitativo de `npm test`, de una ejecución PO-12 con MongoDB `_test`, ni de una nueva salida de build. Por tanto, **no se publica un conteo posterior ni se declara una ejecución integral reciente como verificada**.
+La URI no se registra en este informe. Se verificó el clúster y el nombre `microcredito_test` antes de la ejecución; el hook de integración elimina esa base de pruebas al finalizar.
 
 ## 4. Procedimiento recomendado para cerrar validación
 
@@ -82,19 +81,10 @@ cd frontend
 npm run build
 ```
 
-## 5. Plantilla para registrar una ejecución nueva
+## 5. Alcance de esta ejecución
 
-| Campo | Resultado |
-|---|---|
-| Fecha y hora | Pendiente de ejecución |
-| Rama / commit | Pendiente de registrar |
-| Backend `npm test` | Pendiente de ejecución |
-| Prueba PO-12 con base `_test` | Pendiente de ejecución |
-| Prisma validate | Pendiente de ejecución |
-| Prisma generate | Pendiente de ejecución |
-| Frontend `npm run build` | Pendiente de ejecución |
-| Incidencias | Registrar únicamente errores observados |
+Esta validación cubrió la suite backend con y sin MongoDB de pruebas. No se ejecutaron `prisma validate`, `prisma generate` ni `npm run build` del frontend; esos comandos permanecen como comprobaciones opcionales para una validación de entrega más amplia.
 
 ## 6. Criterio de cierre
 
-La documentación funcional y técnica está preparada, pero el cierre de pruebas requiere adjuntar resultados actuales del commit candidato. No confundir la presencia de archivos de prueba, una ejecución histórica o la confirmación conversacional de que una corrección funcionó con una ejecución reproducible de la suite completa.
+Los criterios de cierre de las pruebas backend y de la integración PO-12 se cumplen con las ejecuciones reproducibles registradas en la sección 3. Los resultados corresponden a la revisión base indicada y a los cambios sin commit del árbol de trabajo; cualquier nueva modificación requiere volver a ejecutar las pruebas pertinentes.

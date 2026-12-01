@@ -2,6 +2,12 @@ import { writeAudit } from "./audit.service.js";
 
 const ACTIVE_APPLICATION_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "NEEDS_INFORMATION"];
 const PENDING_APPLICATION_STATUSES = ["PENDING_ASSIGNMENT", "SUBMITTED"];
+const UNASSIGNED_APPLICATION_FILTER = {
+  OR: [
+    { assignedOfficerId: null },
+    { assignedOfficerId: { isSet: false } }
+  ]
+};
 
 // Selecciona al oficial con menor carga activa. En empate, prioriza al que lleva
 // más tiempo sin recibir una asignación; el alta más antigua desempata casos restantes.
@@ -48,7 +54,7 @@ export async function assignPendingApplications(db, { limit = 100 } = {}) {
 
   if (!officers.length) {
     const pendingCount = await db.loanApplication.count({
-      where: { assignedOfficerId: null, status: { in: PENDING_APPLICATION_STATUSES } }
+      where: { ...UNASSIGNED_APPLICATION_FILTER, status: { in: PENDING_APPLICATION_STATUSES } }
     });
     return { assigned: 0, pending: pendingCount };
   }
@@ -61,7 +67,7 @@ export async function assignPendingApplications(db, { limit = 100 } = {}) {
     }),
     db.loanApplication.findMany({
       where: {
-        assignedOfficerId: null,
+        ...UNASSIGNED_APPLICATION_FILTER,
         status: { in: PENDING_APPLICATION_STATUSES }
       },
       orderBy: { createdAt: "asc" },
@@ -81,7 +87,7 @@ export async function assignPendingApplications(db, { limit = 100 } = {}) {
     const updated = await db.loanApplication.updateMany({
       where: {
         id: application.id,
-        assignedOfficerId: null,
+        ...UNASSIGNED_APPLICATION_FILTER,
         status: application.status
       },
       data: {
@@ -118,7 +124,7 @@ export async function assignPendingApplications(db, { limit = 100 } = {}) {
   }
 
   const pending = await db.loanApplication.count({
-    where: { assignedOfficerId: null, status: { in: PENDING_APPLICATION_STATUSES } }
+    where: { ...UNASSIGNED_APPLICATION_FILTER, status: { in: PENDING_APPLICATION_STATUSES } }
   });
 
   return { assigned, pending };

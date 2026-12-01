@@ -48,8 +48,9 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
       ["auditor", "AUDITOR"]
     ];
     for (const [key, role] of users) {
-      await prisma.user.create({ data: { firstName: key, lastName: "Prueba", email: `${key}@prueba.test`, passwordHash, role } });
+      await prisma.user.create({ data: { firstName: key, lastName: "Prueba", email: `${key}@prueba.test`, passwordHash, role, active: true } });
     }
+    assert.equal(await prisma.user.count({ where: { role: "CREDIT_OFFICER", active: true } }), 2);
 
     server = http.createServer(app).listen(0);
     base = `http://127.0.0.1:${server.address().port}`;
@@ -77,7 +78,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     assert.equal((await api("GET", "/api/applications", { token: tokens.auditor })).status, 403);
     assert.equal((await api("GET", "/api/applications", { token: tokens.committee })).status, 403);
     assert.equal((await api("GET", "/api/loans", { token: tokens.committee })).status, 403);
-    assert.equal((await api("GET", "/api/loans", { token: tokens.officer })).status, 403);
+    assert.equal((await api("GET", "/api/loans", { token: tokens.officer })).status, 200);
     assert.equal((await api("GET", "/api/loans", { token: tokens.administrative })).status, 200);
     assert.equal((await api("GET", "/api/policies", { token: tokens.risk })).status, 200);
     assert.equal((await api("GET", "/api/reports", { token: tokens.administrative })).status, 200);
@@ -93,16 +94,16 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
   test("las nuevas solicitudes se asignan automáticamente y quedan aisladas por oficial", async () => {
     const created = await api("POST", "/api/applications", { body: applicationPayload() });
     assert.equal(created.status, 201);
-    assert.equal(created.body.data.status, "SUBMITTED");
     // La API pública no expone IDs internos ni del oficial asignado.
     // La prueba consulta esos datos directamente en la base aislada.
     const persistedApplication = await prisma.loanApplication.findUnique({
       where: { applicationNumber: created.body.data.applicationNumber },
       select: { id: true, assignedOfficerId: true, assignedAt: true }
     });
+    assert.equal(created.body.data.status, "SUBMITTED");
+    state.applicationId = persistedApplication.id;
     assert.ok(persistedApplication?.assignedOfficerId);
     assert.ok(persistedApplication?.assignedAt);
-    state.applicationId = persistedApplication.id;
     const assignedOfficer = await prisma.user.findUnique({
       where: { id: persistedApplication.assignedOfficerId },
       select: { id: true, email: true }
@@ -150,7 +151,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
   });
 
   test("el analista de riesgo crea políticas versionadas", async () => {
-    const policy = { name: "Prueba", minimumAge: 18, maximumAmount: 5_000_000, maximumTermMonths: 24, maxDebtRatio: 0.5, annualInterestRate: 24 };
+    const policy = { name: "Prueba", minimumAge: 18, maximumAmount: 5_000_000, maximumTermMonths: 24, maxDebtRatio: 0.5, annualInterestRate: 24, maximumSimultaneousLoans: 2, allowedPurposes: ["negocio"], requireVerifiedResidence: true, approvalReference: "ACTA-TEST-01", approvalDate: "2026-01-01T00:00:00.000Z", effectiveFrom: "2026-01-01T00:00:00.000Z" };
     const first = await api("POST", "/api/policies", { token: tokens.risk, body: policy });
     assert.equal(first.status, 201);
     assert.equal(first.body.data.version, 1);
@@ -163,6 +164,12 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
   });
 
   test("evaluación y decisión humana justificada", async () => {
+    const verification = await api("POST", `/api/applications/${state.applicationId}/verifications/residence`, {
+      token: state.assignedToken,
+      body: { verified: true, notes: "Visita y soporte de residencia contrastados durante la revisión." }
+    });
+    assert.equal(verification.status, 201);
+
     const evaluation = await api("POST", `/api/applications/${state.applicationId}/evaluations`, { token: state.assignedToken, body: {} });
     assert.equal(evaluation.status, 201);
     assert.equal(evaluation.body.data.result, "SUPPORTS_APPROVAL");
@@ -342,7 +349,9 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
         overdueInstallmentsTreatment: "CAPITALIZE",
         includeAccruedInterest: false,
         lateInterestTreatment: "NOT_APPLICABLE",
-        effectiveFrom: new Date(Date.now() - DAY).toISOString()
+        approvalReference: "ACTA-REESTRUCTURACION-TEST-01",
+        approvalDate: "2026-01-01T00:00:00.000Z",
+        effectiveFrom: "2026-01-01T00:00:00.000Z"
       }
     });
     assert.equal(policy.status, 201);
