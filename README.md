@@ -8,6 +8,13 @@ Apoyar la recepción y seguimiento de solicitudes, la verificación de elegibili
 
 El sistema **no toma decisiones crediticias autónomas**. La evaluación genera indicadores para apoyar al funcionario autorizado; las decisiones deben ser humanas, justificadas y trazables.
 
+| Nombre Completo | Código / ID |
+| :--- | :---: |
+| Andres Santiago Restrepo Duque | 11419 |
+| Mateo Andrés Fracica Calderón | 11419 |
+| Andrés Felipe Ríos Castaño | 31381 |
+
+
 ## Stack tecnológico
 
 - **Frontend:** React 19, Vite, React Router, Redux Toolkit, Ant Design y Axios.
