@@ -8,6 +8,8 @@ Apoyar la recepción y seguimiento de solicitudes, la verificación de elegibili
 
 El sistema **no toma decisiones crediticias autónomas**. La evaluación genera indicadores para apoyar al funcionario autorizado; las decisiones deben ser humanas, justificadas y trazables.
 
+## Integrantes
+
 | Nombre Completo | Código / ID |
 | :--- | :---: |
 | Andres Santiago Restrepo Duque | 11419 |
