@@ -92,7 +92,7 @@ También se conservan documentos de implementación por PO como evidencia histó
 - Node.js compatible con las dependencias del proyecto.
 - MongoDB accesible mediante una URI.
 - MongoDB configurado como replica set para las operaciones que usan transacciones.
-- Variables de entorno configuradas localmente a partir de los archivos de ejemplo disponibles. No compartir secretos ni subir archivos `.env`.
+
 
 ## Ejecución local
 
@@ -129,7 +129,7 @@ cd backend
 npm test
 ```
 
-La prueba de integración `test/integration.flow.test.js` solo se ejecuta cuando `TEST_DATABASE_URL` apunta a una base MongoDB cuyo nombre termina en `_test`. La prueba elimina esa base al finalizar. **Nunca configures esa variable con una base de desarrollo o producción.**
+La prueba de integración `test/integration.flow.test.js` solo se ejecuta cuando `TEST_DATABASE_URL` apunta a una base MongoDB cuyo nombre termina en `_test`. La prueba elimina esa base al finalizar. **Nunca configurar esa variable con una base de desarrollo o producción.**
 
 ### Build frontend
 
@@ -150,8 +150,5 @@ npm run build
 - No se calcula automáticamente interés de mora.
 - No se afirma que el proyecto esté listo para producción: la seguridad de infraestructura, operación, protección de datos y reglas institucionales requiere revisión adicional.
 
-## Estado de validación
-
-La documentación describe el código y los documentos disponibles en la rama base. Los resultados de ejecución deben consultarse en [el informe de pruebas](docs/INFORME-DE-PRUEBAS.md); este README no sustituye una ejecución local reciente de la suite ni del build.
 
 Proyecto académico de Ingeniería de Software II.
