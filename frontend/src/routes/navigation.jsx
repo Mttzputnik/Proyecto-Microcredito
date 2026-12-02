@@ -11,7 +11,7 @@ import {
 } from "@ant-design/icons";
 
 const CREDIT_OFFICERS = ["CREDIT_OFFICER", "oficial_credito"];
-const INTERNAL_ACTORS = [...CREDIT_OFFICERS, "analista_riesgo", "administrativo", "comite_supervisor"];
+const INTERNAL_ACTORS = ["ADMIN", ...CREDIT_OFFICERS, "analista_riesgo", "administrativo", "comite_supervisor"];
 const ADMINISTRATIVE = ["administrativo"];
 
 export const internalNavigation = [

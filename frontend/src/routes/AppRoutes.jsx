@@ -39,7 +39,7 @@ function RoleRoute({ roles }) {
   return roles.includes(role) ? <Outlet /> : <Navigate to="/sin-permisos" replace />;
 }
 const CREDIT_OFFICERS = ["CREDIT_OFFICER", "oficial_credito"];
-const INTERNAL_ACTORS = [...CREDIT_OFFICERS, "analista_riesgo", "administrativo", "comite_supervisor"];
+const INTERNAL_ACTORS = ["ADMIN", ...CREDIT_OFFICERS, "analista_riesgo", "administrativo", "comite_supervisor"];
 
 export default function AppRoutes() {
   return <Routes>
