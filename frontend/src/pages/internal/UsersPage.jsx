@@ -10,7 +10,6 @@ const roleOptions = [
   { value: "analista_riesgo", label: "Analista de riesgo" },
   { value: "administrativo", label: "Área administrativa" },
   { value: "comite_supervisor", label: "Comité supervisor" },
-  { value: "AUDITOR", label: "Auditor (rol legado)" },
 ];
 const roleLabels = Object.fromEntries(roleOptions.map(({ value, label }) => [value, label]));
 
