@@ -131,6 +131,16 @@ npm run dev
 
 Vite inicia el frontend, normalmente en el puerto `5173`. Configura la URL de la API mediante la variable de entorno frontend definida por el proyecto.
 
+### Datos demostrativos
+
+Desde `backend`, revisa primero que `DATABASE_URL` apunte a tu base local y ejecuta:
+
+```bash
+npm run seed:demo
+```
+
+El seed es no destructivo e idempotente; no crea ni modifica el administrador. Consulta [Datos demostrativos](docs/SEED-DEMO.md) para conocer las cuentas, escenarios y límites.
+
 ### Pruebas backend
 
 ```bash
