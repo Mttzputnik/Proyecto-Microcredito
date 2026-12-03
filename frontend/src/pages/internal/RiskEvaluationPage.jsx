@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Card, Col, Descriptions, Form, Input, List, Radio, Row, Statistic, Tag, Typography, message } from "antd";
 import { ArrowLeftOutlined, CheckCircleOutlined, FileTextOutlined, InfoCircleOutlined, SafetyCertificateOutlined, WarningOutlined, ReloadOutlined } from "@ant-design/icons";
@@ -123,7 +124,7 @@ export default function RiskEvaluationPage() {
   return <div className="internal-page risk-page">
     <PageHeader eyebrow="Oficial de crédito · Evaluación" title={`Revisión ${application.applicationNumber}`}
       description="Revisa la evidencia, ejecuta los criterios de la política y registra una decisión humana justificada."
-      action={<Button icon={<ArrowLeftOutlined />}><Link to="/internal/applications">Volver a solicitudes</Link></Button>} />
+      action={<Button icon={<ArrowLeftOutlined />}><Link to=ROUTES.internal.applications>Volver a solicitudes</Link></Button>} />
     {error && <Alert type="error" showIcon message={error} className="risk-alert" />}
     <Row gutter={[18, 18]}>
       <Col xs={24} xl={15}>
