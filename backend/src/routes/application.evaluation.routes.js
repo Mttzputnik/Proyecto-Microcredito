@@ -8,13 +8,13 @@ import { evaluateApplication, verifyApplicationResidence } from "../services/eva
 import { parseOrThrow, requireObjectId, httpError } from "../utils/httpError.js";
 const router = Router();
 router.use(authenticate);
-router.post("/:id/evaluations", authorize(...PERMISSIONS.evaluateApplications), async (req, res) => {
+router.post("/:id/evaluaciones", authorize(...PERMISSIONS.evaluateApplications), async (req, res) => {
   const applicationId = requireObjectId(req.params.id);
   const { policyId } = parseOrThrow(evaluationSchema, req.body ?? {});
   const evaluation = await evaluateApplication(prisma, { applicationId, actor: req.user, policyId });
   res.status(201).json({ success: true, data: evaluation });
 });
-router.get("/:id/evaluations", authorize(...PERMISSIONS.readApplications), async (req, res) => {
+router.get("/:id/evaluaciones", authorize(...PERMISSIONS.readApplications), async (req, res) => {
   const applicationId = requireObjectId(req.params.id);
   const assigned = await prisma.loanApplication.findFirst({
     where: { id: applicationId, assignedOfficerId: req.user.id }, select: { id: true }
@@ -26,7 +26,7 @@ router.get("/:id/evaluations", authorize(...PERMISSIONS.readApplications), async
   });
   res.json({ success: true, data: evaluations });
 });
-router.post("/:id/verifications/residence", authorize(...PERMISSIONS.evaluateApplications), async (req, res) => {
+router.post("/:id/verificaciones/residencia", authorize(...PERMISSIONS.evaluateApplications), async (req, res) => {
   const applicationId = requireObjectId(req.params.id);
   const payload = parseOrThrow(residenceVerificationSchema, req.body);
   const verification = await verifyApplicationResidence(prisma, { applicationId, actor: req.user, ...payload });
