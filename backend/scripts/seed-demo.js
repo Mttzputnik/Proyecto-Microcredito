@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/config/prisma.js";
 import { buildSchedule } from "../src/domain/finance.js";
+import { monitorArrears } from "../src/services/loan.service.js";
 
 // Datos demostrativos, deterministas e idempotentes. No elimina ni actualiza registros existentes.
 // No crea un ADMIN ni modifica credenciales: el administrador se gestiona con admin:bootstrap.
@@ -10,7 +11,6 @@ import { buildSchedule } from "../src/domain/finance.js";
 // No se inventa una política de reestructuración: sus parámetros deben proceder de una definición aprobada.
 
 const DEMO_PASSWORD = process.env.DEMO_SEED_PASSWORD || "DemoMicrocredito2026!";
-const DEMO_PREFIX = "DEMO-";
 const now = new Date();
 const daysAgo = (days) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 const monthsAgo = (months) => {
@@ -264,36 +264,18 @@ async function main() {
     counts.payments += 1;
   }
 
-  const overdueSchedule = await prisma.paymentSchedule.findFirst({
-    where: { loanId: loan.id, isCurrent: true, installment: { gt: 1 }, dueDate: { lt: now } },
-    orderBy: { installment: "asc" }
-  });
-  if (overdueSchedule) {
-    await prisma.paymentSchedule.updateMany({
-      where: { id: overdueSchedule.id, status: "PENDING" }, data: { status: "OVERDUE" }
+  // Ejecuta el monitor real del dominio para marcar vencimientos y crear alertas idempotentes.
+  const arrearsResult = await monitorArrears(prisma, { today: now });
+  counts.alerts += arrearsResult.alertsCreated;
+
+  if (!(await prisma.collectionAction.findFirst({ where: { loanId: loan.id, description: "Gestión demostrativa de contacto inicial." } }))) {
+    await prisma.collectionAction.create({
+      data: {
+        loanId: loan.id, description: "Gestión demostrativa de contacto inicial.",
+        result: "Registro de prueba", performedAt: daysAgo(1), recordedById: users.administrativo.id
+      }
     });
-    const alertExists = await prisma.alert.findFirst({
-      where: { scheduleId: overdueSchedule.id, type: "DEMO_OVERDUE", referenceDate: overdueSchedule.dueDate }
-    });
-    if (!alertExists) {
-      await prisma.alert.create({
-        data: {
-          loanId: loan.id, scheduleId: overdueSchedule.id, type: "DEMO_OVERDUE",
-          referenceDate: overdueSchedule.dueDate, daysOffset: Math.max(1, Math.floor((now - overdueSchedule.dueDate) / 86400000)),
-          title: "Alerta demostrativa de mora", message: "Registro de prueba; verificar clasificación con el monitor de mora."
-        }
-      });
-      counts.alerts += 1;
-    }
-    if (!(await prisma.collectionAction.findFirst({ where: { loanId: loan.id, description: "Gestión demostrativa de contacto inicial." } }))) {
-      await prisma.collectionAction.create({
-        data: {
-          loanId: loan.id, description: "Gestión demostrativa de contacto inicial.",
-          result: "Registro de prueba", performedAt: daysAgo(1), recordedById: users.administrativo.id
-        }
-      });
-      counts.collectionActions += 1;
-    }
+    counts.collectionActions += 1;
   }
 
   await ensureAudit(null, "DEMO_SEED_EXECUTED", "DemoDataset", "microcredito-demo-v1",
