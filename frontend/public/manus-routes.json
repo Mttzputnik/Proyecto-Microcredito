@@ -1,31 +1,112 @@
 {
   "routes": [
-    { "path": "/", "title": "Inicio" },
-    { "path": "/iniciar-sesion", "title": "Iniciar sesión" },
-    { "path": "/registro", "title": "Registro" },
-    { "path": "/recuperar-contrasena", "title": "Recuperar contraseña" },
-    { "path": "/nueva-solicitud", "title": "Nueva solicitud" },
-    { "path": "/seguimiento", "title": "Seguimiento de solicitud" },
-    { "path": "/reconsideracion", "title": "Reconsideración" },
-    { "path": "/sin-permisos", "title": "Sin permisos" },
-    { "path": "/portal-solicitante", "title": "Portal del solicitante" },
-    { "path": "/portal-solicitante/mi-solicitud", "title": "Mi solicitud" },
-    { "path": "/portal-solicitante/mi-prestamo", "title": "Mi préstamo" },
-    { "path": "/portal-solicitante/cronograma-pagos", "title": "Cronograma de pagos" },
-    { "path": "/portal-solicitante/ayuda", "title": "Ayuda" },
-    { "path": "/portal-interno", "title": "Resumen interno" },
-    { "path": "/portal-interno/solicitudes", "title": "Solicitudes" },
-    { "path": "/portal-interno/solicitudes/:id", "title": "Detalle de solicitud" },
-    { "path": "/portal-interno/solicitudes/:id/evaluacion", "title": "Evaluación de riesgo" },
-    { "path": "/portal-interno/reconsideraciones", "title": "Reconsideraciones" },
-    { "path": "/portal-interno/solicitantes", "title": "Solicitantes" },
-    { "path": "/portal-interno/solicitantes/:id", "title": "Detalle de solicitante" },
-    { "path": "/portal-interno/politicas", "title": "Políticas" },
-    { "path": "/portal-interno/prestamos", "title": "Préstamos y pagos" },
-    { "path": "/portal-interno/mora", "title": "Cartera en mora" },
-    { "path": "/portal-interno/auditoria", "title": "Auditoría" },
-    { "path": "/portal-interno/reestructuraciones", "title": "Reestructuraciones" },
-    { "path": "/portal-interno/reportes", "title": "Reportes" },
-    { "path": "/portal-interno/usuarios", "title": "Usuarios internos" }
+    {
+      "path": "/",
+      "title": "Inicio"
+    },
+    {
+      "path": "/iniciar-sesion",
+      "title": "Iniciar sesión"
+    },
+    {
+      "path": "/registro",
+      "title": "Registro"
+    },
+    {
+      "path": "/recuperar-contrasena",
+      "title": "Recuperar contraseña"
+    },
+    {
+      "path": "/nueva-solicitud",
+      "title": "Nueva solicitud"
+    },
+    {
+      "path": "/seguimiento",
+      "title": "Seguimiento de solicitud"
+    },
+    {
+      "path": "/reconsideracion",
+      "title": "Reconsideración"
+    },
+    {
+      "path": "/sin-permisos",
+      "title": "Sin permisos"
+    },
+    {
+      "path": "/portal-solicitante",
+      "title": "Portal del solicitante"
+    },
+    {
+      "path": "/portal-solicitante/mi-solicitud",
+      "title": "Mi solicitud"
+    },
+    {
+      "path": "/portal-solicitante/mi-prestamo",
+      "title": "Mi préstamo"
+    },
+    {
+      "path": "/portal-solicitante/cronograma-pagos",
+      "title": "Cronograma de pagos"
+    },
+    {
+      "path": "/portal-solicitante/ayuda",
+      "title": "Ayuda"
+    },
+    {
+      "path": "/portal-interno",
+      "title": "Resumen interno"
+    },
+    {
+      "path": "/portal-interno/solicitudes",
+      "title": "Solicitudes"
+    },
+    {
+      "path": "/portal-interno/solicitudes/:id",
+      "title": "Detalle de solicitud"
+    },
+    {
+      "path": "/portal-interno/solicitudes/:id/evaluacion",
+      "title": "Evaluación de riesgo"
+    },
+    {
+      "path": "/portal-interno/reconsideraciones",
+      "title": "Reconsideraciones"
+    },
+    {
+      "path": "/portal-interno/solicitantes",
+      "title": "Solicitantes"
+    },
+    {
+      "path": "/portal-interno/solicitantes/:id",
+      "title": "Detalle de solicitante"
+    },
+    {
+      "path": "/portal-interno/politicas",
+      "title": "Políticas"
+    },
+    {
+      "path": "/portal-interno/prestamos",
+      "title": "Préstamos y pagos"
+    },
+    {
+      "path": "/portal-interno/mora",
+      "title": "Cartera en mora"
+    },
+    {
+      "path": "/portal-interno/auditoria",
+      "title": "Auditoría"
+    },
+    {
+      "path": "/portal-interno/reestructuraciones",
+      "title": "Reestructuraciones"
+    },
+    {
+      "path": "/portal-interno/reportes",
+      "title": "Reportes"
+    }
+    ,{
+      "path": "/portal-interno/usuarios",
+      "title": "Usuarios internos"
+    }
   ]
 }
