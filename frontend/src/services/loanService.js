@@ -30,7 +30,7 @@ export const loanService = {
     return response.data.data;
   },
   async markAlertRead(id) {
-    const response = await client.patch(`/prestamos/alertas/${id}/read`);
+    const response = await client.patch(`/prestamos/alertas/${id}/leida`);
     return response.data.data;
   },
   async registerCollectionAction(id, payload) {
@@ -58,7 +58,7 @@ export const loanService = {
     return response.data.data;
   },
   async acceptRestructuring(id, payload) {
-    const response = await client.post(`/prestamos/reestructuraciones/${id}/accept`, payload);
+    const response = await client.post(`/prestamos/reestructuraciones/${id}/aceptacion`, payload);
     return response.data.data;
   },
   async refreshArrears(id) {
