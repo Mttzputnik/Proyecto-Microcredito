@@ -35,11 +35,11 @@ export const authService = {
   },
   async getCurrentUser() {
     const response = await client.get("/autenticacion/actual");
-    return normalizeUser(response.data?.data || response.data?.user);
-  },
-  async requestPasswordReset(email) {
-    if (authMode === "api") return client.post("/autenticacion/forgot-password", { email: email.trim().toLowerCase() });
-    return wait({ success: true, message: "Si el correo existe, recibirás instrucciones." }, 500);
+    const user = response.data?.data || response.data?.user;
+    if (!user?.id || !user?.role) {
+      throw new Error("El servidor no devolvió un usuario autenticado válido.");
+    }
+    return normalizeUser(user);
   },
   async logout() {
     // JWT stateless: el cierre de sesión se realiza eliminando la sesión local.
