@@ -1,4 +1,5 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Spin } from "antd";
 import { useSelector } from "react-redux";
 import { ROUTES } from "./paths";
 import LoginPage from "../pages/auth/LoginPage";
@@ -31,9 +32,10 @@ import ArrearsPage from "../pages/internal/ArrearsPage";
 import UnauthorizedPage from "../pages/shared/UnauthorizedPage";
 
 function ProtectedRoute() {
-  const token = useSelector((state) => state.auth.token);
+  const { token, status } = useSelector((state) => state.auth);
   const location = useLocation();
-  return token ? <Outlet /> : <Navigate to={ROUTES.login} replace state={{ from: location }} />;
+  if (status === "checking") return <div className="auth-loading"><Spin size="large" tip="Verificando sesión..." /></div>;
+  return token && status === "authenticated" ? <Outlet /> : <Navigate to={ROUTES.login} replace state={{ from: location }} />;
 }
 
 function RoleRoute({ roles }) {
