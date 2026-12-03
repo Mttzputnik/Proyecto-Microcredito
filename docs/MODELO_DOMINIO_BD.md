@@ -14,7 +14,7 @@ MongoDB se modela con referencias entre colecciones:
 ## Flujo y estados
 La solicitud y el préstamo son conceptos diferentes.
 
-Estados de solicitud: `SUBMITTED`, `UNDER_REVIEW`, `NEEDS_INFORMATION`, `APPROVED`, `REJECTED`, `CANCELLED`.
+Estados de solicitud: `SUBMITTED`, `UNDER_REVIEW`, `NEEDS_INFORMATION`, `APPROVED`, `APPROVED_WITH_CONDITIONS`, `REJECTED`, `CANCELLED`.
 
 Estados de préstamo: `PENDING_DISBURSEMENT`, `ACTIVE`, `PAID`, `WRITTEN_OFF`.
 
@@ -22,8 +22,8 @@ Estados de cuota: `PENDING`, `PARTIALLY_PAID`, `PAID`, `OVERDUE`.
 
 Los estados se almacenan como cadenas. Las transiciones y permisos deben implementarse en servicios del backend; el cliente no debe cambiar libremente el estado.
 
-### Transiciones permitidas (propuesta, pendiente de validar con el Product Owner)
-Están codificadas en `src/domain/states.js` y cubiertas por `test/states.test.js`. Los servicios deben llamar a `assertTransition(...)` antes de cambiar un estado.
+### Transiciones de solicitud relevantes
+Las transiciones de dominio están codificadas en `backend/src/domain/states.js`; los servicios aplican las reglas específicas del caso. La reconsideración tiene un flujo propio y no convierte la aceptación de reconsideración en aprobación crediticia.
 
 | Entidad | Desde | Hacia |
 |---|---|---|
@@ -31,7 +31,7 @@ Están codificadas en `src/domain/states.js` y cubiertas por `test/states.test.j
 | Solicitud | `UNDER_REVIEW` | `NEEDS_INFORMATION`, `APPROVED`, `REJECTED`, `CANCELLED` |
 | Solicitud | `NEEDS_INFORMATION` | `UNDER_REVIEW`, `CANCELLED` |
 | Solicitud | `APPROVED` | `CANCELLED` (mientras no exista préstamo) |
-| Solicitud | `REJECTED`, `CANCELLED` | final |
+| Solicitud | `REJECTED` | `UNDER_REVIEW` únicamente cuando una reconsideración termina `ACCEPTED`; si termina `UPHELD`, permanece `REJECTED` |\n| Solicitud | `CANCELLED` | final |
 | Préstamo | `PENDING_DISBURSEMENT` | `ACTIVE` |
 | Préstamo | `ACTIVE` | `PAID`, `WRITTEN_OFF` |
 | Préstamo | `PAID`, `WRITTEN_OFF` | final |
@@ -40,8 +40,7 @@ Están codificadas en `src/domain/states.js` y cubiertas por `test/states.test.j
 | Cuota | `OVERDUE` | `PARTIALLY_PAID`, `PAID` |
 | Cuota | `PAID` | final |
 
-Preguntas abiertas para el Product Owner (no se asumieron):
-- Reconsideración de una solicitud `REJECTED`: hoy es estado final.
+Reglas de reconsideración (PR #50):\n- Solo se admite una reconsideración y debe resolverla un oficial distinto al autor de la decisión original.\n- `ACCEPTED` significa que el expediente vuelve a `UNDER_REVIEW` y se reasigna al oficial que resolvió la reconsideración; no significa que el crédito esté aprobado.\n- `UPHELD` mantiene la solicitud en `REJECTED` y no reasigna el expediente.\n- La decisión original y los datos presentados inicialmente se conservan; la transición, reasignación y resolución se auditan.\n\nPreguntas abiertas para el Product Owner (no se asumieron):
 - Mora: se deriva de cuotas `OVERDUE`; no existe un estado de préstamo "en mora".
 - Reversión de pagos: `Payment` solo tiene `CONFIRMED`; falta definir cómo se corrige un pago.
 - Valores de `LoanDecision.outcome` y `RiskEvaluation.result`.
