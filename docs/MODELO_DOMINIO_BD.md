@@ -31,7 +31,8 @@ Las transiciones de dominio están codificadas en `backend/src/domain/states.js`
 | Solicitud | `UNDER_REVIEW` | `NEEDS_INFORMATION`, `APPROVED`, `REJECTED`, `CANCELLED` |
 | Solicitud | `NEEDS_INFORMATION` | `UNDER_REVIEW`, `CANCELLED` |
 | Solicitud | `APPROVED` | `CANCELLED` (mientras no exista préstamo) |
-| Solicitud | `REJECTED` | `UNDER_REVIEW` únicamente cuando una reconsideración termina `ACCEPTED`; si termina `UPHELD`, permanece `REJECTED` |\n| Solicitud | `CANCELLED` | final |
+| Solicitud | `REJECTED` | `UNDER_REVIEW` únicamente cuando una reconsideración termina `ACCEPTED`; si termina `UPHELD`, permanece `REJECTED` |
+| Solicitud | `CANCELLED` | final |
 | Préstamo | `PENDING_DISBURSEMENT` | `ACTIVE` |
 | Préstamo | `ACTIVE` | `PAID`, `WRITTEN_OFF` |
 | Préstamo | `PAID`, `WRITTEN_OFF` | final |
@@ -40,7 +41,13 @@ Las transiciones de dominio están codificadas en `backend/src/domain/states.js`
 | Cuota | `OVERDUE` | `PARTIALLY_PAID`, `PAID` |
 | Cuota | `PAID` | final |
 
-Reglas de reconsideración (PR #50):\n- Solo se admite una reconsideración y debe resolverla un oficial distinto al autor de la decisión original.\n- `ACCEPTED` significa que el expediente vuelve a `UNDER_REVIEW` y se reasigna al oficial que resolvió la reconsideración; no significa que el crédito esté aprobado.\n- `UPHELD` mantiene la solicitud en `REJECTED` y no reasigna el expediente.\n- La decisión original y los datos presentados inicialmente se conservan; la transición, reasignación y resolución se auditan.\n\nPreguntas abiertas para el Product Owner (no se asumieron):
+Reglas de reconsideración (PR #50):
+- Solo se admite una reconsideración y debe resolverla un oficial distinto al autor de la decisión original.
+- `ACCEPTED` significa que el expediente vuelve a `UNDER_REVIEW` y se reasigna al oficial que resolvió la reconsideración; no significa que el crédito esté aprobado.
+- `UPHELD` mantiene la solicitud en `REJECTED` y no reasigna el expediente.
+- La decisión original y los datos presentados inicialmente se conservan; la transición, reasignación y resolución se auditan.
+
+Preguntas abiertas para el Product Owner (no se asumieron):
 - Mora: se deriva de cuotas `OVERDUE`; no existe un estado de préstamo "en mora".
 - Reversión de pagos: `Payment` solo tiene `CONFIRMED`; falta definir cómo se corrige un pago.
 - Valores de `LoanDecision.outcome` y `RiskEvaluation.result`.
