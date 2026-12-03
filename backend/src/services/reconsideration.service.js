@@ -140,15 +140,44 @@ export async function decideReconsideration(prisma, { reconsiderationId, actor, 
     });
     if (updated.count !== 1) throw httpError(409, "La reconsideración cambió mientras se procesaba. Recarga e intenta de nuevo.");
 
+    let applicationStatus = "REJECTED";
+    if (outcome === "ACCEPTED") {
+      const applicationUpdate = await tx.loanApplication.updateMany({
+        where: { id: reconsideration.applicationId, status: "REJECTED" },
+        data: { status: "UNDER_REVIEW", assignedOfficerId: actor.id, assignedAt: decidedAt }
+      });
+      if (applicationUpdate.count !== 1) {
+        throw httpError(409, "La solicitud ya no está en estado rechazado y no pudo reactivarse. Recarga el expediente.");
+      }
+      applicationStatus = "UNDER_REVIEW";
+
+      await writeAudit(tx, {
+        actorId: actor.id,
+        action: "APPLICATION_STATUS_CHANGED",
+        entityType: "LoanApplication",
+        entityId: reconsideration.applicationId,
+        description: "La solicitud volvió a revisión tras aceptar la reconsideración.",
+        metadata: { previousStatus: "REJECTED", newStatus: "UNDER_REVIEW", reconsiderationId, decidedAt: decidedAt.toISOString() }
+      });
+      await writeAudit(tx, {
+        actorId: actor.id,
+        action: "APPLICATION_REASSIGNED",
+        entityType: "LoanApplication",
+        entityId: reconsideration.applicationId,
+        description: "La solicitud fue reasignada al oficial que aceptó la reconsideración.",
+        metadata: { previousOfficerId: reconsideration.originalOfficerId, newOfficerId: actor.id, reconsiderationId, assignedAt: decidedAt.toISOString() }
+      });
+    }
+
     await writeAudit(tx, {
       actorId: actor.id,
       action: "APPLICATION_RECONSIDERATION_DECIDED",
       entityType: "LoanApplication",
       entityId: reconsideration.applicationId,
       description: `La reconsideración fue resuelta: ${outcome}.`,
-      metadata: { reconsiderationId, outcome, justification: justification.trim(), decidedAt: decidedAt.toISOString() }
+      metadata: { reconsiderationId, outcome, justification: justification.trim(), decidedAt: decidedAt.toISOString(), applicationStatus }
     });
-    return { id: reconsiderationId, applicationId: reconsideration.applicationId, status: outcome, decidedAt };
+    return { id: reconsiderationId, applicationId: reconsideration.applicationId, status: outcome, applicationStatus, ...(outcome === "ACCEPTED" ? { assignedOfficerId: actor.id } : {}), decidedAt };
   });
 }
 
