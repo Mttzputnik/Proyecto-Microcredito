@@ -45,7 +45,7 @@ export default function TrackApplicationPage() {
   };
 
   return (
-    <main className="register-page">
+    <main className="register-page track-application-page">
       <section className="register-intro">
         <Link to={ROUTES.home} className="brand-mark"><span className="brand-symbol">+</span><span>Solidaridad <strong>Microfinanzas</strong></span></Link>
         <div>
@@ -55,7 +55,7 @@ export default function TrackApplicationPage() {
         </div>
         <Link to={ROUTES.home}>Volver a la página principal</Link>
       </section>
-      <Card className="register-card">
+      <Card className="register-card track-application-form">
         <Typography.Title level={2}>Consultar solicitud</Typography.Title>
         <p className="register-description">Por seguridad, ambos datos son necesarios. El código privado no se envía en la dirección de la página.</p>
         {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 18 }} />}
@@ -83,8 +83,12 @@ export default function TrackApplicationPage() {
             }
           />
         )}
-        {loanPortal && <PublicLoanPortalPanel data={loanPortal} />}
       </Card>
+      {loanPortal && (
+        <div className="track-application-loan">
+          <PublicLoanPortalPanel data={loanPortal} />
+        </div>
+      )}
     </main>
   );
 }

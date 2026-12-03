@@ -125,3 +125,57 @@
     width: 100%;
   }
 }
+
+.track-application-loan {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+.track-application-loan .public-loan-portal {
+  width: 100%;
+  min-width: 0;
+}
+.public-loan-portal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+.public-loan-portal-heading h2 {
+  min-width: 0;
+  margin: 0;
+}
+.public-loan-portal .ant-table-wrapper {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .register-page.track-application-page {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .track-application-form {
+    justify-self: center;
+    max-width: 540px;
+  }
+  .track-application-loan {
+    grid-column: 1;
+  }
+}
+@media (max-width: 650px) {
+  .register-page.track-application-page {
+    gap: 20px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+  .public-loan-portal-heading {
+    align-items: flex-start;
+  }
+  .public-loan-portal-heading .ant-btn {
+    white-space: normal;
+  }
+  .track-application-loan .ant-card-body {
+    padding: 16px;
+  }
+}

@@ -66,7 +66,7 @@ export default function PublicLoanPortalPanel({ data }) {
   const schedule = loan.schedule || [];
   return (
     <section className="public-loan-portal" aria-label="Información de mi crédito">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, margin: "24px 0 12px" }}>
+      <div className="public-loan-portal-heading">
         <h2>Mi crédito y cronograma de pagos</h2>
         <Button icon={<DownloadOutlined />} onClick={() => window.print()}>Imprimir / Guardar PDF</Button>
       </div>
@@ -76,7 +76,7 @@ export default function PublicLoanPortalPanel({ data }) {
           { key: "status", label: "Estado", children: loan.status },
           { key: "disbursement", label: "Fecha de desembolso", children: date(loan.disbursementDate) },
           { key: "principal", label: "Monto inicial", children: cop(loan.principal) },
-          { key: "rate", label: "Tasa anual", children: `${(loan.annualRate * 100).toFixed(2)} %` },
+          { key: "rate", label: "Tasa anual", children: `${Number(loan.annualRate).toFixed(2)} %` },
           { key: "term", label: "Plazo", children: `${loan.termMonths} meses` }
         ]} />
       </Card>
