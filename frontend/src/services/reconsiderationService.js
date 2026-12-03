@@ -9,11 +9,11 @@ export const reconsiderationService = {
     return response.data.data;
   },
   async listAssigned() {
-    const response = await client.get("/reconsiderations/assigned");
+    const response = await client.get("/reconsiderations/asignadas");
     return response.data.data;
   },
   async downloadDocument(reconsiderationId, documentId) {
-    const response = await client.get(`/reconsiderations/assigned/${reconsiderationId}/documents/${documentId}`, {
+    const response = await client.get(`/reconsiderations/asignadas/${reconsiderationId}/documents/${documentId}`, {
       responseType: "blob",
     });
     return response.data;
