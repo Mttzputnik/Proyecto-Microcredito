@@ -55,7 +55,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     server = http.createServer(app).listen(0);
     base = `http://127.0.0.1:${server.address().port}`;
     for (const [key] of users) {
-      const login = await api("POST", "/api/auth/login", { body: { email: `${key}@prueba.test`, password: "Clave-de-prueba-1" } });
+      const login = await api("POST", "/api/autenticacion/iniciar-sesion", { body: { email: `${key}@prueba.test`, password: "Clave-de-prueba-1" } });
       tokens[key] = login.body.data.token;
     }
   });
@@ -68,31 +68,31 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
   });
 
   test("sin sesión o con credenciales malas no hay acceso", async () => {
-    assert.equal((await api("GET", "/api/applications")).status, 401);
-    assert.equal((await api("GET", "/api/loans")).status, 401);
-    assert.equal((await api("POST", "/api/auth/login", { body: { email: "admin@prueba.test", password: "incorrecta" } })).status, 401);
+    assert.equal((await api("GET", "/api/solicitudes")).status, 401);
+    assert.equal((await api("GET", "/api/prestamos")).status, 401);
+    assert.equal((await api("POST", "/api/autenticacion/iniciar-sesion", { body: { email: "admin@prueba.test", password: "incorrecta" } })).status, 401);
   });
 
   test("cada actor queda limitado a sus operaciones", async () => {
-    assert.equal((await api("GET", "/api/applications", { token: tokens.officer })).status, 200);
-    assert.equal((await api("GET", "/api/applications", { token: tokens.auditor })).status, 403);
-    assert.equal((await api("GET", "/api/applications", { token: tokens.committee })).status, 403);
-    assert.equal((await api("GET", "/api/loans", { token: tokens.committee })).status, 403);
-    assert.equal((await api("GET", "/api/loans", { token: tokens.officer })).status, 200);
-    assert.equal((await api("GET", "/api/loans", { token: tokens.administrative })).status, 200);
-    assert.equal((await api("GET", "/api/policies", { token: tokens.risk })).status, 200);
-    assert.equal((await api("GET", "/api/reports", { token: tokens.administrative })).status, 200);
-    assert.equal((await api("GET", "/api/reports", { token: tokens.committee })).status, 200);
-    assert.equal((await api("GET", "/api/reports", { token: tokens.officer })).status, 403);
-    assert.equal((await api("GET", "/api/audit", { token: tokens.administrative })).status, 200);
-    assert.equal((await api("GET", "/api/audit", { token: tokens.committee })).status, 403);
-    assert.equal((await api("POST", "/api/policies", { token: tokens.admin, body: { name: "Prueba" } })).status, 403);
-    assert.equal((await api("POST", "/api/policies", { token: tokens.officer, body: { name: "Prueba" } })).status, 403);
-    assert.equal((await api("POST", "/api/policies", { token: tokens.auditor, body: { name: "Prueba" } })).status, 403);
+    assert.equal((await api("GET", "/api/solicitudes", { token: tokens.officer })).status, 200);
+    assert.equal((await api("GET", "/api/solicitudes", { token: tokens.auditor })).status, 403);
+    assert.equal((await api("GET", "/api/solicitudes", { token: tokens.committee })).status, 403);
+    assert.equal((await api("GET", "/api/prestamos", { token: tokens.committee })).status, 403);
+    assert.equal((await api("GET", "/api/prestamos", { token: tokens.officer })).status, 200);
+    assert.equal((await api("GET", "/api/prestamos", { token: tokens.administrative })).status, 200);
+    assert.equal((await api("GET", "/api/politicas", { token: tokens.risk })).status, 200);
+    assert.equal((await api("GET", "/api/reportes", { token: tokens.administrative })).status, 200);
+    assert.equal((await api("GET", "/api/reportes", { token: tokens.committee })).status, 200);
+    assert.equal((await api("GET", "/api/reportes", { token: tokens.officer })).status, 403);
+    assert.equal((await api("GET", "/api/auditoria", { token: tokens.administrative })).status, 200);
+    assert.equal((await api("GET", "/api/auditoria", { token: tokens.committee })).status, 403);
+    assert.equal((await api("POST", "/api/politicas", { token: tokens.admin, body: { name: "Prueba" } })).status, 403);
+    assert.equal((await api("POST", "/api/politicas", { token: tokens.officer, body: { name: "Prueba" } })).status, 403);
+    assert.equal((await api("POST", "/api/politicas", { token: tokens.auditor, body: { name: "Prueba" } })).status, 403);
   });
 
   test("las nuevas solicitudes se asignan automáticamente y quedan aisladas por oficial", async () => {
-    const created = await api("POST", "/api/applications", { body: applicationPayload() });
+    const created = await api("POST", "/api/solicitudes", { body: applicationPayload() });
     assert.equal(created.status, 201);
     // La API pública no expone IDs internos ni del oficial asignado.
     // La prueba consulta esos datos directamente en la base aislada.
@@ -118,10 +118,10 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     })).applicantId;
 
     // El otro oficial no puede consultar ni modificar el expediente original.
-    assert.equal((await api("GET", "/api/applications", { token: state.otherOfficerToken })).body.data.length, 0);
-    assert.equal((await api("GET", `/api/applications/${state.applicationId}`, { token: state.otherOfficerToken })).status, 404);
-    assert.equal((await api("GET", `/api/applicants/${applicantId}`, { token: state.otherOfficerToken })).status, 404);
-    assert.equal((await api("PATCH", `/api/applications/${state.applicationId}/status`, { token: state.otherOfficerToken, body: { status: "UNDER_REVIEW" } })).status, 404);
+    assert.equal((await api("GET", "/api/solicitudes", { token: state.otherOfficerToken })).body.data.length, 0);
+    assert.equal((await api("GET", `/api/solicitudes/${state.applicationId}`, { token: state.otherOfficerToken })).status, 404);
+    assert.equal((await api("GET", `/api/solicitantes/${applicantId}`, { token: state.otherOfficerToken })).status, 404);
+    assert.equal((await api("PATCH", `/api/solicitudes/${state.applicationId}/estado`, { token: state.otherOfficerToken, body: { status: "UNDER_REVIEW" } })).status, 404);
 
     // Reutilizar el mismo documento en otra solicitud no debe sobrescribir el perfil existente.
     const originalApplicant = await prisma.applicant.findUnique({ where: { id: applicantId } });
@@ -129,7 +129,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     secondPayload.applicant.documentNumber = originalApplicant.documentNumber;
     secondPayload.applicant.firstName = "Intento de modificación";
     secondPayload.applicant.monthlyIncome = 99_000_000;
-    const secondCreated = await api("POST", "/api/applications", { body: secondPayload });
+    const secondCreated = await api("POST", "/api/solicitudes", { body: secondPayload });
     assert.equal(secondCreated.status, 201);
     const secondApplication = await prisma.loanApplication.findUnique({
       where: { applicationNumber: secondCreated.body.data.applicationNumber },
@@ -140,112 +140,112 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     assert.equal(secondApplication.applicantSnapshot.firstName, "Intento de modificación");
     assert.equal(secondApplication.applicantSnapshot.monthlyIncome, 99_000_000);
 
-    assert.equal((await api("PATCH", `/api/applications/${state.applicationId}/status`, { token: assignedToken, body: { status: "UNDER_REVIEW" } })).status, 200);
-    assert.equal((await api("GET", `/api/applicants/${applicantId}`, { token: assignedToken })).status, 200);
+    assert.equal((await api("PATCH", `/api/solicitudes/${state.applicationId}/estado`, { token: assignedToken, body: { status: "UNDER_REVIEW" } })).status, 200);
+    assert.equal((await api("GET", `/api/solicitantes/${applicantId}`, { token: assignedToken })).status, 200);
   });
 
   test("evaluar sin política activa se rechaza con un mensaje claro", async () => {
-    const evaluation = await api("POST", `/api/applications/${state.applicationId}/evaluations`, { token: state.assignedToken, body: {} });
+    const evaluation = await api("POST", `/api/solicitudes/${state.applicationId}/evaluaciones`, { token: state.assignedToken, body: {} });
     assert.equal(evaluation.status, 409);
     assert.match(evaluation.body.message, /política de crédito activa/);
   });
 
   test("el analista de riesgo crea políticas versionadas", async () => {
     const policy = { name: "Prueba", minimumAge: 18, maximumAmount: 5_000_000, maximumTermMonths: 24, maxDebtRatio: 0.5, annualInterestRate: 24, maximumSimultaneousLoans: 2, allowedPurposes: ["negocio"], requireVerifiedResidence: true, approvalReference: "ACTA-TEST-01", approvalDate: "2026-01-01T00:00:00.000Z", effectiveFrom: "2026-01-01T00:00:00.000Z" };
-    const first = await api("POST", "/api/policies", { token: tokens.risk, body: policy });
+    const first = await api("POST", "/api/politicas", { token: tokens.risk, body: policy });
     assert.equal(first.status, 201);
     assert.equal(first.body.data.version, 1);
-    const second = await api("POST", "/api/policies", { token: tokens.risk, body: { ...policy, maximumAmount: 6_000_000 } });
+    const second = await api("POST", "/api/politicas", { token: tokens.risk, body: { ...policy, maximumAmount: 6_000_000 } });
     assert.equal(second.status, 201);
     assert.equal(second.body.data.version, 2);
-    const active = await api("GET", "/api/policies/active", { token: state.assignedToken });
+    const active = await api("GET", "/api/politicas/vigente", { token: state.assignedToken });
     assert.equal(active.body.data.version, 2);
-    assert.equal((await api("POST", "/api/policies", { token: tokens.risk, body: { name: "x", maxDebtRatio: 40 } })).status, 400);
+    assert.equal((await api("POST", "/api/politicas", { token: tokens.risk, body: { name: "x", maxDebtRatio: 40 } })).status, 400);
   });
 
   test("evaluación y decisión humana justificada", async () => {
-    const verification = await api("POST", `/api/applications/${state.applicationId}/verifications/residence`, {
+    const verification = await api("POST", `/api/solicitudes/${state.applicationId}/verificaciones/residencia`, {
       token: state.assignedToken,
       body: { verified: true, notes: "Visita y soporte de residencia contrastados durante la revisión." }
     });
     assert.equal(verification.status, 201);
 
-    const evaluation = await api("POST", `/api/applications/${state.applicationId}/evaluations`, { token: state.assignedToken, body: {} });
+    const evaluation = await api("POST", `/api/solicitudes/${state.applicationId}/evaluaciones`, { token: state.assignedToken, body: {} });
     assert.equal(evaluation.status, 201);
     assert.equal(evaluation.body.data.result, "SUPPORTS_APPROVAL");
     assert.equal(evaluation.body.data.policy.version, 2);
 
-    const noJustification = await api("PATCH", `/api/applications/${state.applicationId}/status`, { token: state.assignedToken, body: { status: "APPROVED" } });
+    const noJustification = await api("PATCH", `/api/solicitudes/${state.applicationId}/estado`, { token: state.assignedToken, body: { status: "APPROVED" } });
     assert.equal(noJustification.status, 400);
 
-    const approved = await api("PATCH", `/api/applications/${state.applicationId}/status`, {
+    const approved = await api("PATCH", `/api/solicitudes/${state.applicationId}/estado`, {
       token: state.assignedToken, body: { status: "APPROVED", justification: "Ingresos suficientes y capacidad de pago verificada." }
     });
     assert.equal(approved.status, 200);
     assert.ok(approved.body.data.decisionId);
 
-    const invalid = await api("PATCH", `/api/applications/${state.applicationId}/status`, { token: state.assignedToken, body: { status: "UNDER_REVIEW" } });
+    const invalid = await api("PATCH", `/api/solicitudes/${state.applicationId}/estado`, { token: state.assignedToken, body: { status: "UNDER_REVIEW" } });
     assert.equal(invalid.status, 409);
   });
 
   test("el área administrativa formaliza y registra el préstamo", async () => {
-    const loan = await api("POST", "/api/loans", { token: tokens.administrative, body: { applicationId: state.applicationId } });
+    const loan = await api("POST", "/api/prestamos", { token: tokens.administrative, body: { applicationId: state.applicationId } });
     assert.equal(loan.status, 201);
     assert.equal(loan.body.data.status, "PENDING_DISBURSEMENT");
     assert.equal(loan.body.data.annualRate, 24);
     state.loanId = loan.body.data.id;
 
-    assert.equal((await api("POST", "/api/loans", { token: tokens.administrative, body: { applicationId: state.applicationId } })).status, 409);
-    assert.equal((await api("PATCH", `/api/applications/${state.applicationId}/status`, { token: state.assignedToken, body: { status: "CANCELLED" } })).status, 409);
-    assert.equal((await api("POST", `/api/loans/${state.loanId}/payments`, { token: state.assignedToken, body: { amount: 1000 } })).status, 403);
+    assert.equal((await api("POST", "/api/prestamos", { token: tokens.administrative, body: { applicationId: state.applicationId } })).status, 409);
+    assert.equal((await api("PATCH", `/api/solicitudes/${state.applicationId}/estado`, { token: state.assignedToken, body: { status: "CANCELLED" } })).status, 409);
+    assert.equal((await api("POST", `/api/prestamos/${state.loanId}/pagos`, { token: state.assignedToken, body: { amount: 1000 } })).status, 403);
   });
 
   test("desembolsar genera el cronograma y la mora marca cuotas vencidas", async () => {
     const disbursementDate = new Date(Date.now() - 70 * DAY).toISOString();
-    const disbursed = await api("POST", `/api/loans/${state.loanId}/disburse`, { token: tokens.administrative, body: { disbursementDate } });
+    const disbursed = await api("POST", `/api/prestamos/${state.loanId}/desembolso`, { token: tokens.administrative, body: { disbursementDate } });
     assert.equal(disbursed.status, 201);
 
-    const detail = await api("GET", `/api/loans/${state.loanId}`, { token: tokens.administrative });
+    const detail = await api("GET", `/api/prestamos/${state.loanId}`, { token: tokens.administrative });
     assert.equal(detail.body.data.status, "ACTIVE");
     assert.equal(detail.body.data.paymentSchedules.length, 6);
     state.installments = detail.body.data.paymentSchedules;
     assert.equal(state.installments.reduce((sum, row) => sum + row.principal, 0), 1_200_000);
-    assert.equal((await api("GET", `/api/loans/${state.loanId}`, { token: tokens.committee })).status, 403);
+    assert.equal((await api("GET", `/api/prestamos/${state.loanId}`, { token: tokens.committee })).status, 403);
 
-    assert.equal((await api("POST", `/api/loans/${state.loanId}/disburse`, { token: tokens.administrative, body: {} })).status, 409);
+    assert.equal((await api("POST", `/api/prestamos/${state.loanId}/desembolso`, { token: tokens.administrative, body: {} })).status, 409);
 
-    const arrears = await api("POST", `/api/loans/${state.loanId}/refresh-arrears`, { token: tokens.administrative });
+    const arrears = await api("POST", `/api/prestamos/${state.loanId}/actualizar-mora`, { token: tokens.administrative });
     assert.equal(arrears.status, 200);
     assert.equal(arrears.body.data.updated, 2);
     assert.ok(arrears.body.data.arrears.every((item) => item.daysOverdue > 0));
 
-    const list = await api("GET", "/api/loans/arrears", { token: tokens.administrative });
+    const list = await api("GET", "/api/prestamos/mora", { token: tokens.administrative });
     assert.equal(list.body.data.length, 1);
     assert.equal(list.body.data[0].loanId, state.loanId);
   });
 
   test("los pagos se reparten, cierran cuotas y no admiten excesos", async () => {
     const first = state.installments[0];
-    assert.equal((await api("POST", `/api/loans/${state.loanId}/payments`, { token: tokens.auditor, body: { amount: 1000 } })).status, 403);
+    assert.equal((await api("POST", `/api/prestamos/${state.loanId}/pagos`, { token: tokens.auditor, body: { amount: 1000 } })).status, 403);
 
-    const partial = await api("POST", `/api/loans/${state.loanId}/payments`, { token: tokens.administrative, body: { amount: 1000, reference: "R-1" } });
+    const partial = await api("POST", `/api/prestamos/${state.loanId}/pagos`, { token: tokens.administrative, body: { amount: 1000, reference: "R-1" } });
     assert.equal(partial.status, 201);
-    const rest = await api("POST", `/api/loans/${state.loanId}/payments`, { token: tokens.administrative, body: { amount: first.totalDue - 1000 } });
+    const rest = await api("POST", `/api/prestamos/${state.loanId}/pagos`, { token: tokens.administrative, body: { amount: first.totalDue - 1000 } });
     assert.equal(rest.status, 201);
 
-    const detail = await api("GET", `/api/loans/${state.loanId}`, { token: tokens.administrative });
+    const detail = await api("GET", `/api/prestamos/${state.loanId}`, { token: tokens.administrative });
     assert.equal(detail.body.data.paymentSchedules[0].status, "PAID");
     assert.equal(detail.body.data.paymentSchedules[1].status, "OVERDUE");
     assert.equal(detail.body.data.payments.length, 2);
 
-    assert.equal((await api("POST", `/api/loans/${state.loanId}/payments`, { token: tokens.administrative, body: { amount: 99_999_999 } })).status, 400);
-    assert.equal((await api("POST", `/api/loans/${state.loanId}/payments`, { token: tokens.administrative, body: { amount: 10.5 } })).status, 400);
+    assert.equal((await api("POST", `/api/prestamos/${state.loanId}/pagos`, { token: tokens.administrative, body: { amount: 99_999_999 } })).status, 400);
+    assert.equal((await api("POST", `/api/prestamos/${state.loanId}/pagos`, { token: tokens.administrative, body: { amount: 10.5 } })).status, 400);
   });
 
   test("la trazabilidad de la solicitud se limita al oficial asignado", async () => {
-    const history = await api("GET", `/api/applications/${state.applicationId}/history`, { token: state.assignedToken });
+    const history = await api("GET", `/api/solicitudes/${state.applicationId}/historial`, { token: state.assignedToken });
     assert.equal(history.status, 200);
-    assert.equal((await api("GET", `/api/applications/${state.applicationId}/history`, { token: state.otherOfficerToken })).status, 404);
+    assert.equal((await api("GET", `/api/solicitudes/${state.applicationId}/historial`, { token: state.otherOfficerToken })).status, 404);
     const actions = history.body.data.map((event) => event.action);
     assert.ok(actions.includes("APPLICATION_AUTO_ASSIGNED"));
     assert.ok(actions.includes("APPLICATION_STATUS_CHANGED") && actions.includes("RISK_EVALUATED"));
@@ -257,7 +257,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
   });
 
   test("la reconsideración se asigna a otro oficial y conserva la decisión original", async () => {
-    const created = await api("POST", "/api/applications", { body: applicationPayload() });
+    const created = await api("POST", "/api/solicitudes", { body: applicationPayload() });
     assert.equal(created.status, 201);
     const application = await prisma.loanApplication.findUnique({
       where: { applicationNumber: created.body.data.applicationNumber },
@@ -272,15 +272,15 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     const originalToken = originalOfficer.email === "officer2@prueba.test" ? tokens.officer2 : tokens.officer;
     const otherToken = originalOfficer.email === "officer2@prueba.test" ? tokens.officer : tokens.officer2;
 
-    assert.equal((await api("PATCH", `/api/applications/${application.id}/status`, {
+    assert.equal((await api("PATCH", `/api/solicitudes/${application.id}/estado`, {
       token: originalToken, body: { status: "UNDER_REVIEW" }
     })).status, 200);
-    assert.equal((await api("PATCH", `/api/applications/${application.id}/status`, {
+    assert.equal((await api("PATCH", `/api/solicitudes/${application.id}/estado`, {
       token: originalToken,
       body: { status: "REJECTED", justification: "La capacidad de pago declarada no alcanza el umbral de la política vigente." }
     })).status, 200);
 
-    const submitted = await api("POST", "/api/reconsiderations", {
+    const submitted = await api("POST", "/api/reconsideraciones", {
       body: {
         applicationNumber: created.body.data.applicationNumber,
         accessToken: created.body.data.trackingToken,
@@ -294,7 +294,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     });
     assert.ok(reconsideration);
     assert.notEqual(reconsideration.assignedOfficerId, reconsideration.originalOfficerId);
-    assert.equal((await api("PATCH", `/api/reconsiderations/${reconsideration.id}/decision`, {
+    assert.equal((await api("PATCH", `/api/reconsideraciones/${reconsideration.id}/decision`, {
       token: originalToken,
       body: { outcome: "ACCEPTED", justification: "Intento de decisión por el oficial original." }
     })).status, 404);
@@ -304,9 +304,9 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
       select: { email: true }
     });
     const assignedToken = assignedOfficer.email === "officer2@prueba.test" ? tokens.officer2 : tokens.officer;
-    assert.equal((await api("GET", "/api/reconsiderations/assigned", { token: assignedToken })).status, 200);
+    assert.equal((await api("GET", "/api/reconsideraciones/asignadas", { token: assignedToken })).status, 200);
 
-    const decision = await api("PATCH", `/api/reconsiderations/${reconsideration.id}/decision`, {
+    const decision = await api("PATCH", `/api/reconsideraciones/${reconsideration.id}/decision`, {
       token: assignedToken,
       body: { outcome: "ACCEPTED", justification: "La información complementaria permite continuar el análisis del caso." }
     });
@@ -321,21 +321,21 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     assert.equal(unchangedApplication.decisions.length, 1);
     assert.equal(unchangedApplication.reconsideration.outcome, "ACCEPTED");
 
-    assert.equal((await api("POST", "/api/reconsiderations", {
+    assert.equal((await api("POST", "/api/reconsideraciones", {
       body: {
         applicationNumber: created.body.data.applicationNumber,
         accessToken: created.body.data.trackingToken,
         applicantMessage: "Segundo intento de reconsideración que debe ser rechazado por el sistema."
       }
     })).status, 409);
-    assert.equal((await api("PATCH", `/api/reconsiderations/${reconsideration.id}/decision`, {
+    assert.equal((await api("PATCH", `/api/reconsideraciones/${reconsideration.id}/decision`, {
       token: assignedToken,
       body: { outcome: "UPHELD", justification: "Intento de resolver dos veces la misma reconsideración." }
     })).status, 409);
   });
 
   test("la reestructuración aprobada conserva el cronograma anterior y activa una nueva versión", async () => {
-    const policy = await api("POST", "/api/loans/restructuring-policies", {
+    const policy = await api("POST", "/api/prestamos/politicas-reestructuracion", {
       token: tokens.risk,
       body: {
         name: "Política de prueba de reestructuración",
@@ -358,7 +358,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
 
     const now = new Date();
     const firstDueDate = addCalendarMonth(now).toISOString();
-    const requested = await api("POST", `/api/loans/${state.loanId}/restructurings`, {
+    const requested = await api("POST", `/api/prestamos/${state.loanId}/reestructuraciones`, {
       token: state.assignedToken,
       body: {
         policyId: policy.body.data.id,
@@ -372,14 +372,14 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     assert.equal(requested.body.data.status, "PENDING_REVIEW");
     const restructuringId = requested.body.data.id;
 
-    const approved = await api("PATCH", `/api/loans/restructurings/${restructuringId}/decision`, {
+    const approved = await api("PATCH", `/api/prestamos/reestructuraciones/${restructuringId}/decision`, {
       token: state.assignedToken,
       body: { outcome: "APPROVED", justification: "La propuesta está dentro del límite de autorización del oficial." }
     });
     assert.equal(approved.status, 200);
     assert.equal(approved.body.data.status, "PENDING_ACCEPTANCE");
 
-    const accepted = await api("POST", `/api/loans/restructurings/${restructuringId}/accept`, {
+    const accepted = await api("POST", `/api/prestamos/reestructuraciones/${restructuringId}/aceptacion`, {
       token: tokens.administrative,
       body: {
         accepted: true,
@@ -391,7 +391,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     assert.equal(accepted.body.data.restructuring.status, "ACTIVE");
     assert.equal(accepted.body.data.restructuring.scheduleVersion, 2);
 
-    const loan = await api("GET", `/api/loans/${state.loanId}`, { token: tokens.administrative });
+    const loan = await api("GET", `/api/prestamos/${state.loanId}`, { token: tokens.administrative });
     assert.equal(loan.status, 200);
     assert.equal(loan.body.data.paymentSchedules.length, 6);
     assert.ok(loan.body.data.paymentSchedules.every((row) => row.isCurrent && row.scheduleVersion === 2));
@@ -402,8 +402,8 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
 
   test("el castigo de préstamos permanece bloqueado mientras no tenga actor autorizado", async () => {
     const body = { justification: "Cartera irrecuperable tras agotar la gestión de cobro." };
-    assert.equal((await api("POST", `/api/loans/${state.loanId}/write-off`, { token: tokens.admin, body })).status, 403);
-    assert.equal((await api("POST", `/api/loans/${state.loanId}/write-off`, { token: tokens.administrative, body })).status, 403);
+    assert.equal((await api("POST", `/api/prestamos/${state.loanId}/castigo`, { token: tokens.admin, body })).status, 403);
+    assert.equal((await api("POST", `/api/prestamos/${state.loanId}/castigo`, { token: tokens.administrative, body })).status, 403);
   });
 });
 

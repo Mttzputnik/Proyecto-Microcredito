@@ -22,7 +22,7 @@ El sistema **no toma decisiones crediticias autónomas**. La evaluación genera 
 - **Frontend:** React 19, Vite, React Router, Redux Toolkit, Ant Design y Axios.
 - **Backend:** Node.js, Express 5 y JavaScript ES modules.
 - **Persistencia:** MongoDB mediante Prisma ORM 6.
-- **Autenticación:** JWT, contraseñas con bcryptjs y endpoint de sesión `/api/auth/me`.
+- **Autenticación:** JWT, contraseñas con bcryptjs y endpoint de sesión `/api/autenticacion/me`.
 - **Validación HTTP:** Zod.
 - **Seguridad HTTP:** Helmet, CORS configurado y límites de frecuencia en flujos sensibles.
 

@@ -53,7 +53,7 @@ La API impide cambiar directamente de `APPROVED_WITH_CONDITIONS` a `APPROVED` me
 
 ### Endpoint nuevo
 
-`PATCH /api/applications/:id/conditional-approval/verify`
+`PATCH /api/solicitudes/:id/aprobacion-condicionada/verificar`
 
 Payload:
 

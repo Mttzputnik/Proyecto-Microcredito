@@ -23,13 +23,13 @@ router.post("/", reconsiderationRateLimit, async (req, res, next) => {
 
 router.use(authenticate);
 
-router.get("/assigned", authorize(...PERMISSIONS.readApplications), async (req, res) => {
+router.get("/asignadas", authorize(...PERMISSIONS.readApplications), async (req, res) => {
   const data = await listAssignedReconsiderations(prisma, req.user);
   res.json({ success: true, data });
 });
 
 
-router.get("/assigned/:id/documents/:documentId", authorize(...PERMISSIONS.readApplications), async (req, res, next) => {
+router.get("/asignadas/:id/documentos/:documentId", authorize(...PERMISSIONS.readApplications), async (req, res, next) => {
   try {
     const document = await getAssignedReconsiderationDocument(prisma, {
       reconsiderationId: requireObjectId(req.params.id, "reconsiderationId"),

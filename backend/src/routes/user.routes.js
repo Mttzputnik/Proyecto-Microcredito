@@ -14,13 +14,13 @@ router.use(authenticate, authorize(...PERMISSIONS.manageUsers));
 
 const publicUser = { id: true, firstName: true, lastName: true, email: true, role: true, active: true, createdAt: true };
 
-// GET /api/users  (solo ADMIN)
+// GET /api/usuarios  (solo ADMIN)
 router.get("/", async (_req, res) => {
   const users = await prisma.user.findMany({ select: publicUser, orderBy: { createdAt: "desc" } });
   res.json({ success: true, data: users });
 });
 
-// POST /api/users  (solo ADMIN) crea un usuario interno y deja constancia atómica.
+// POST /api/usuarios  (solo ADMIN) crea un usuario interno y deja constancia atómica.
 router.post("/", async (req, res) => {
   const data = parseOrThrow(createUserSchema, req.body);
   const exists = await prisma.user.findUnique({ where: { email: data.email } });

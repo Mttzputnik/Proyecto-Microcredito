@@ -62,7 +62,7 @@ Además del permiso, los servicios restringen los expedientes al oficial asignad
 
 ## 4. Controles implementados
 
-- JWT para endpoints internos y endpoint `/api/auth/me`.
+- JWT para endpoints internos y endpoint `/api/autenticacion/actual`.
 - Hash de contraseñas con bcryptjs.
 - Rate limiting en inicio de sesión, envío/seguimiento de solicitudes y reconsideraciones.
 - Helmet y CORS con orígenes permitidos.
@@ -100,3 +100,10 @@ El comité puede consultar reportes agregados y decidir propuestas de reestructu
 - Ejecutar integración únicamente contra una base cuyo nombre termine en `_test`.
 - No registrar tokens privados, contraseñas ni información financiera en logs.
 - Revisar dependencias, configuración TLS, respaldos y monitoreo antes de cualquier despliegue real.
+
+
+## 8. Convención de rutas REST
+
+Los endpoints del backend utilizan recursos y acciones en español. La referencia completa, incluyendo métodos HTTP, permisos y propósito de cada endpoint, está en `docs/API.md`. Ejemplos: `/api/solicitudes`, `/api/solicitantes`, `/api/prestamos`, `/api/reportes` y `/api/auditoria`.
+
+La nomenclatura de las URL no cambia los identificadores técnicos de roles y permisos definidos en `backend/src/domain/roles.js`, ni modifica la autorización. El backend sigue validando autenticación, permisos y alcance del expediente asignado.
