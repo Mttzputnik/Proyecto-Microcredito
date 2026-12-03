@@ -43,7 +43,9 @@
 | POST | `/api/reconsideraciones` | Público + límite de intentos + credencial privada | Presentar reconsideración |
 | GET | `/api/reconsideraciones/asignadas` | `readApplications` | Consultar reconsideraciones asignadas |
 | GET | `/api/reconsideraciones/asignadas/:id/documentos/:documentId` | `readApplications` | Descargar documento autorizado |
-| PATCH | `/api/reconsideraciones/:id/decision` | `changeApplicationStatus` | Registrar decisión |
+| PATCH | `/api/reconsideraciones/:id/decision` | `changeApplicationStatus` | Registrar decisión; `ACCEPTED` reactiva la solicitud en `UNDER_REVIEW` y la reasigna al oficial que resuelve; `UPHELD` conserva `REJECTED` |
+
+La respuesta de la decisión incluye el resultado de reconsideración y el estado resultante de la solicitud (`applicationStatus`). En `ACCEPTED` también informa `assignedOfficerId`. La aceptación solo habilita que el expediente continúe en revisión; no representa aprobación crediticia. La decisión original de rechazo permanece conservada.
 
 ## Políticas
 
