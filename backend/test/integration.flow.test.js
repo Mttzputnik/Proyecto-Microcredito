@@ -317,9 +317,17 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
       where: { id: application.id },
       include: { decisions: true, reconsideration: true }
     });
-    assert.equal(unchangedApplication.status, "REJECTED");
+    assert.equal(unchangedApplication.status, "UNDER_REVIEW");
+    assert.equal(unchangedApplication.assignedOfficerId, reconsideration.assignedOfficerId);
     assert.equal(unchangedApplication.decisions.length, 1);
+    assert.equal(unchangedApplication.decisions[0].outcome, "REJECTED");
+    assert.equal(unchangedApplication.decisions[0].officerId, originalOfficer.id);
     assert.equal(unchangedApplication.reconsideration.outcome, "ACCEPTED");
+
+    const originalOfficerQueue = await api("GET", "/api/solicitudes", { token: originalToken });
+    const newOfficerQueue = await api("GET", "/api/solicitudes", { token: assignedToken });
+    assert.ok(!originalOfficerQueue.body.data.some((item) => item.id === application.id));
+    assert.ok(newOfficerQueue.body.data.some((item) => item.id === application.id));
 
     assert.equal((await api("POST", "/api/reconsideraciones", {
       body: {
