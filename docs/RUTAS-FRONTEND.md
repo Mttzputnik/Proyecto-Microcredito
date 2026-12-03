@@ -10,7 +10,7 @@ La fuente única de rutas canónicas es `frontend/src/routes/paths.js`. La defin
 - Contenedor: `BrowserRouter`, configurado en `frontend/src/App.jsx`.
 - Autenticación: token de Redux (`state.auth.token`).
 - Autorización: rol de Redux (`state.auth.user?.role`).
-- Las rutas del frontend no modifican ni sustituyen los endpoints REST del backend.
+- Las rutas del frontend son navegación del navegador; los endpoints REST son contratos independientes documentados en `docs/API.md`. La API usa prefijos y acciones en español (por ejemplo, `/api/solicitudes` y `/api/prestamos`).
 
 ## 2. Guards de acceso
 
@@ -112,7 +112,7 @@ Cualquier ruta no reconocida vuelve a la página de inicio.
 2. Registrar la página y sus guards en `AppRoutes.jsx`.
 3. Reutilizar las constantes de `paths.js` en menús, botones y enlaces.
 4. Actualizar este documento y `frontend/public/manus-routes.json` cuando cambie el catálogo.
-5. No modificar endpoints del backend para cambiar una URL de navegación del frontend.
+5. Mantener separadas las rutas de navegación y las rutas REST; los endpoints del backend se consultan y mantienen en `docs/API.md`.
 
 ---
 
