@@ -2,7 +2,8 @@ import { ROUTES } from "../../routes/paths";
 import { useState } from "react";
 import { Alert, Button, Card, Form, Input, Result, Tag, Typography } from "antd";
 import { Link } from "react-router-dom";
-import { trackLoanApplication } from "../../services/applicationService";
+import { getPublicLoanPortal, trackLoanApplication } from "../../services/applicationService";
+import PublicLoanPortalPanel from "../../components/PublicLoanPortalPanel";
 
 const statusLabels = {
   PENDING_ASSIGNMENT: "Pendiente de asignación",
@@ -20,20 +21,27 @@ export default function TrackApplicationPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [loanPortal, setLoanPortal] = useState(null);
 
   const onFinish = async (values) => {
     setLoading(true);
     setError("");
     setResult(null);
+    setLoanPortal(null);
+    const credentials = {
+      applicationNumber: values.applicationNumber.trim(),
+      accessToken: values.accessToken.trim()
+    };
     try {
-      const data = await trackLoanApplication({
-        applicationNumber: values.applicationNumber.trim(),
-        accessToken: values.accessToken.trim()
-      });
-      setResult(data);
+      const [status, financialPortal] = await Promise.all([
+        trackLoanApplication(credentials),
+        getPublicLoanPortal(credentials)
+      ]);
+      setResult(status);
+      setLoanPortal(financialPortal);
       form.setFieldValue("accessToken", "");
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "No fue posible consultar la solicitud. Verifica los datos e inténtalo nuevamente.");
+      setError(requestError.response?.data?.message || requestError.message || "No fue posible consultar la solicitud. Verifica los datos e inténtalo nuevamente.");
     } finally {
       setLoading(false);
     }
@@ -45,7 +53,7 @@ export default function TrackApplicationPage() {
         <Link to={ROUTES.home} className="brand-mark"><span className="brand-symbol">+</span><span>Solidaridad <strong>Microfinanzas</strong></span></Link>
         <div>
           <span className="eyebrow">Seguimiento seguro</span>
-          <h1>Consulta el estado de tu solicitud.</h1>
+          <h1>Consulta tu solicitud y tu crédito.</h1>
           <p>Ingresa el número de caso y el código privado que recibiste al registrar tu solicitud. No necesitas crear una cuenta.</p>
         </div>
         <Link to={ROUTES.home}>Volver a la página principal</Link>
@@ -61,7 +69,7 @@ export default function TrackApplicationPage() {
           <Form.Item name="accessToken" label="Código privado de consulta" rules={[{ required: true, message: "Ingresa el código privado." }]}>
             <Input.Password size="large" autoComplete="off" />
           </Form.Item>
-          <Button htmlType="submit" type="primary" size="large" block loading={loading}>Consultar estado</Button>
+          <Button htmlType="submit" type="primary" size="large" block loading={loading}>Consultar solicitud y cronograma</Button>
         </Form>
         {result && (
           <Result
@@ -78,6 +86,7 @@ export default function TrackApplicationPage() {
             }
           />
         )}
+        {loanPortal && <PublicLoanPortalPanel data={loanPortal} />}
       </Card>
     </main>
   );
