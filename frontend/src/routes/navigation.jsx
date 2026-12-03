@@ -1,5 +1,4 @@
 import { ROUTES } from "./paths";
-export { roleHome } from "./paths";
 import {
   AlertOutlined,
   BarChartOutlined,
@@ -11,6 +10,8 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
+
+export { roleHome } from "./paths";
 
 const CREDIT_OFFICERS = ["CREDIT_OFFICER", "oficial_credito"];
 const INTERNAL_ACTORS = ["ADMIN", ...CREDIT_OFFICERS, "analista_riesgo", "administrativo", "comite_supervisor"];
