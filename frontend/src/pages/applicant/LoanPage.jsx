@@ -64,7 +64,7 @@ export default function LoanPage() {
         <div className="card-heading">
           <h2>Pagos confirmados</h2>
           <Button type="primary">
-            <Link to=ROUTES.applicant.schedule>Ver cronograma completo</Link>
+            <Link to={ROUTES.applicant.schedule}>Ver cronograma completo</Link>
           </Button>
         </div>
         <Table
