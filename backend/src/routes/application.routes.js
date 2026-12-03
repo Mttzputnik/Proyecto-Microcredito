@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { createTrackingCredential, lookupApplicationTracking } from "../services/applicationTracking.service.js";
+import { lookupPublicLoanPortal } from "../services/publicLoanPortal.service.js";
 import { getOrCreateApplicantForSubmission } from "../services/applicantSubmission.service.js";
 import { trackingLookupSchema } from "../validators/application.validator.js";
 import { writeAudit } from "../services/audit.service.js";
@@ -23,6 +24,24 @@ router.post("/seguimiento", trackingRateLimit, async (req, res, next) => {
 
   try {
     const data = await lookupApplicationTracking(prisma, parsed.data);
+    return res.json({ success: true, data });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+// POST /api/solicitudes/seguimiento/prestamo — consulta financiera pública con la misma credencial privada.
+// No expone datos personales ni detalles internos de pagos/auditoría.
+router.post("/seguimiento/prestamo", trackingRateLimit, async (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store, private");
+  res.setHeader("Pragma", "no-cache");
+  const parsed = trackingLookupSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, message: "Los datos de consulta no son válidos." });
+  }
+
+  try {
+    const data = await lookupPublicLoanPortal(prisma, parsed.data);
     return res.json({ success: true, data });
   } catch (error) {
     return next(error);
