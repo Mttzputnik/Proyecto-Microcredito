@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import { Button, Card, Descriptions, Tag } from "antd";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../../components/GeneralComponents";
@@ -75,7 +76,7 @@ export default function ApplicationPage() {
           reconsideración.
         </span>
         <Button>
-          <Link to="/reconsiderar">
+          <Link to=ROUTES.reconsideration>
             Solicitar reconsideración
           </Link>
         </Button>
