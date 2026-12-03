@@ -22,7 +22,8 @@
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
 | POST | `/api/solicitudes` | Público + límite de intentos | Registrar una solicitud |
-| POST | `/api/solicitudes/seguimiento` | Público + límite de intentos + credencial privada | Consultar seguimiento mínimo (estado y fechas) |\n| POST | `/api/solicitudes/seguimiento/prestamo` | Público + límite de intentos + credencial privada | Consultar crédito propio, cronograma vigente/versiones anteriores y pagos confirmados |
+| POST | `/api/solicitudes/seguimiento` | Público + límite de intentos + credencial privada | Consultar seguimiento mínimo (estado y fechas) |
+| POST | `/api/solicitudes/seguimiento/prestamo` | Público + límite de intentos + credencial privada | Consultar crédito propio, cronograma vigente/versiones anteriores y pagos confirmados |
 | GET | `/api/solicitantes` | `readApplicants` | Listar solicitantes dentro del alcance |
 | GET | `/api/solicitantes/:id` | `readApplicants` | Consultar solicitante |
 | PATCH | `/api/solicitantes/:id` | `editApplicants` | Editar datos permitidos; el permiso está vacío actualmente |
