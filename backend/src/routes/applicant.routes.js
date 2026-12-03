@@ -7,11 +7,11 @@ import { listApplicantsQuery, updateApplicantSchema } from "../validators/manage
 import { parseOrThrow, requireObjectId, httpError } from "../utils/httpError.js";
 import { writeAudit } from "../services/audit.service.js";
 
-// Todo exige sesión: son datos personales. Los solicitantes nuevos se crean por POST /api/applications.
+// Todo exige sesión: son datos personales. Los solicitantes nuevos se crean por POST /api/solicitudes.
 const router = Router();
 router.use(authenticate);
 
-// GET /api/applicants?search=1234&page=1&limit=20  (busca por documento o nombre)
+// GET /api/solicitantes?search=1234&page=1&limit=20  (busca por documento o nombre)
 router.get("/", authorize(...PERMISSIONS.readApplicants), async (req, res) => {
   const { search, page, limit } = parseOrThrow(listApplicantsQuery, req.query, "Los filtros no son válidos.");
   const where = {
@@ -37,7 +37,7 @@ router.get("/", authorize(...PERMISSIONS.readApplicants), async (req, res) => {
   res.json({ success: true, data: items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 });
 
-// GET /api/applicants/:id  (con sus solicitudes)
+// GET /api/solicitantes/:id  (con sus solicitudes)
 router.get("/:id", authorize(...PERMISSIONS.readApplicants), async (req, res) => {
   const id = requireObjectId(req.params.id);
   const applicant = await prisma.applicant.findFirst({
@@ -54,7 +54,7 @@ router.get("/:id", authorize(...PERMISSIONS.readApplicants), async (req, res) =>
   res.json({ success: true, data: applicant });
 });
 
-// PATCH /api/applicants/:id  (solo datos de contacto y perfil; deja rastro en auditoría)
+// PATCH /api/solicitantes/:id  (solo datos de contacto y perfil; deja rastro en auditoría)
 router.patch("/:id", authorize(...PERMISSIONS.editApplicants), async (req, res) => {
   const id = requireObjectId(req.params.id);
   const changes = parseOrThrow(updateApplicantSchema, req.body);

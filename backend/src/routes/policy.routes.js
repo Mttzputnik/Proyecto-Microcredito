@@ -8,7 +8,7 @@ import { createPolicyVersion, findActivePolicy } from "../services/policy.servic
 import { httpError, parseOrThrow } from "../utils/httpError.js";
 const router = Router();
 router.use(authenticate);
-router.get("/active", authorize(...PERMISSIONS.readPolicies), async (_req, res) => {
+router.get("/vigente", authorize(...PERMISSIONS.readPolicies), async (_req, res) => {
   const policy = await findActivePolicy(prisma);
   if (!policy) throw httpError(404, "No hay una política de crédito activa.");
   res.json({ success: true, data: policy });

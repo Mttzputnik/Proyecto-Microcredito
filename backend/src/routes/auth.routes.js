@@ -12,8 +12,8 @@ const router = Router();
 // Hash falso para gastar el mismo tiempo cuando el correo no existe (evita revelar qué correos existen).
 const DUMMY_HASH = bcrypt.hashSync("no-es-una-contraseña-real", 10);
 
-// POST /api/auth/login  { email, password } -> { token, user }
-router.post("/login", loginRateLimit, async (req, res) => {
+// POST /api/autenticacion/iniciar-sesion  { email, password } -> { token, user }
+router.post("/iniciar-sesion", loginRateLimit, async (req, res) => {
   const { email, password } = parseOrThrow(loginSchema, req.body);
 
   const user = await prisma.user.findUnique({ where: { email } });
@@ -39,8 +39,8 @@ router.post("/login", loginRateLimit, async (req, res) => {
   });
 });
 
-// GET /api/auth/me  -> usuario de la sesión actual
-router.get("/me", authenticate, (req, res) => {
+// GET /api/autenticacion/actual  -> usuario de la sesión actual
+router.get("/actual", authenticate, (req, res) => {
   res.json({ success: true, data: req.user });
 });
 

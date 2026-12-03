@@ -11,9 +11,9 @@ import { applicationSubmissionRateLimit, trackingRateLimit } from "../middleware
 
 const router = Router();
 
-// POST /api/applications/track — consulta pública protegida por número de caso + token secreto.
+// POST /api/solicitudes/seguimiento — consulta pública protegida por número de caso + token secreto.
 // La respuesta contiene únicamente datos mínimos de seguimiento.
-router.post("/track", trackingRateLimit, async (req, res, next) => {
+router.post("/seguimiento", trackingRateLimit, async (req, res, next) => {
   res.setHeader("Cache-Control", "no-store, private");
   res.setHeader("Pragma", "no-cache");
   const parsed = trackingLookupSchema.safeParse(req.body);

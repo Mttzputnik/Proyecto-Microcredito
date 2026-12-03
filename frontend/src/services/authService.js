@@ -26,7 +26,7 @@ export const authService = {
   async login({ email, password }) {
     const normalizedEmail = email?.trim().toLowerCase();
     if (authMode === "api") {
-      const response = await client.post("/auth/login", { email: normalizedEmail, password });
+      const response = await client.post("/autenticacion/iniciar-sesion", { email: normalizedEmail, password });
       return normalizeSession(response.data);
     }
     const user = mockUsers.find((item) => item.email.toLowerCase() === normalizedEmail);
@@ -34,11 +34,11 @@ export const authService = {
     return wait({ token: `mock-jwt-${user.id}`, user: normalizeUser(user) });
   },
   async getCurrentUser() {
-    const response = await client.get("/auth/me");
+    const response = await client.get("/autenticacion/actual");
     return normalizeUser(response.data?.data || response.data?.user);
   },
   async requestPasswordReset(email) {
-    if (authMode === "api") return client.post("/auth/forgot-password", { email: email.trim().toLowerCase() });
+    if (authMode === "api") return client.post("/autenticacion/forgot-password", { email: email.trim().toLowerCase() });
     return wait({ success: true, message: "Si el correo existe, recibirás instrucciones." }, 500);
   },
   async logout() {
