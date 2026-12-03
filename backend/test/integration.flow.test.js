@@ -379,7 +379,7 @@ describe("flujo completo de la API y permisos por actor", { skip }, () => {
     assert.equal(approved.status, 200);
     assert.equal(approved.body.data.status, "PENDING_ACCEPTANCE");
 
-    const accepted = await api("POST", `/api/prestamos/reestructuraciones/${restructuringId}/accept`, {
+    const accepted = await api("POST", `/api/prestamos/reestructuraciones/${restructuringId}/aceptacion`, {
       token: tokens.administrative,
       body: {
         accepted: true,
