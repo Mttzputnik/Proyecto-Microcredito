@@ -22,7 +22,7 @@ El sistema **no toma decisiones crediticias autónomas**. La evaluación genera 
 - **Frontend:** React 19, Vite, React Router, Redux Toolkit, Ant Design y Axios.
 - **Backend:** Node.js, Express 5 y JavaScript ES modules.
 - **Persistencia:** MongoDB mediante Prisma ORM 6.
-- **Autenticación:** JWT, contraseñas con bcryptjs y endpoint de sesión `/api/autenticacion/me`.
+- **Autenticación:** JWT, contraseñas con bcryptjs y endpoint de sesión `/api/autenticacion/actual`.
 - **Validación HTTP:** Zod.
 - **Seguridad HTTP:** Helmet, CORS configurado y límites de frecuencia en flujos sensibles.
 
@@ -54,7 +54,7 @@ Proyecto-Microcredito/
 │   ├── src/
 │   │   ├── config/
 │   │   ├── domain/
-│   │   ├── middlewares/
+│   │   ├── middleware/
 │   │   ├── routes/
 │   │   ├── services/
 │   │   ├── validators/
@@ -91,7 +91,7 @@ Proyecto-Microcredito/
 | [API](docs/API.md) | Rutas HTTP identificadas en el backend |
 | [Implementación PO-05](docs/IMPLEMENTACION-PO-05-RECONSIDERACION.md) | Flujo, transiciones y auditoría de reconsideraciones |
 | [Seguridad y permisos](docs/SEGURIDAD-Y-PERMISOS.md) | Roles, permisos y límites |
-| [Informe de pruebas](docs/INFORME-DE-PRUEBAS.md) | Evidencia disponible y validaciones pendientes |
+| [Informe de pruebas](docs/INFORME-DE-PRUEBAS.md) | Registro de ejecuciones y validaciones pendientes |
 | [Decisiones de arquitectura](docs/DECISIONES-ARQUITECTURA.md) | ADR y límites técnicos |
 | [Flujo de trabajo](docs/FLUJO-DE-TRABAJO.md) | Ramas, PR y revisión |
 
