@@ -1,2 +1,12 @@
-import { applicantService } from "./applicantService";
-export const userService = { list: applicantService.list, getById: applicantService.getById, update: applicantService.update };
+import client from "../api/client";
+
+export const userService = {
+  async list() {
+    const response = await client.get("/usuarios");
+    return response.data.data;
+  },
+  async create(payload) {
+    const response = await client.post("/usuarios", payload);
+    return response.data.data;
+  }
+};
