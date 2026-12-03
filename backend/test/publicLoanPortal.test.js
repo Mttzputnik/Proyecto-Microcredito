@@ -28,13 +28,12 @@ function fixture({ loan = null } = {}) {
   return { credential, prisma, calls };
 }
 
-test("el portal público devuelve cronograma vigente, saldo, siguiente cuota e historial de pagos", async () => {
+test("el portal público devuelve cronograma vigente, saldo, siguiente cuota e historial de pagos sin IDs internos", async () => {
   const paidAt = new Date("2026-11-15T12:00:00.000Z");
   const dueDate = new Date("2026-12-15T00:00:00.000Z");
   const paymentDate = new Date("2026-11-15T12:00:00.000Z");
   const { credential, prisma, calls } = fixture({
     loan: {
-      id: "b".repeat(24),
       loanNumber: "LN-2026-ABCD1234",
       principal: 1000000,
       annualRate: 0.2,
@@ -43,24 +42,24 @@ test("el portal público devuelve cronograma vigente, saldo, siguiente cuota e h
       disbursementDate: new Date("2026-10-15T00:00:00.000Z"),
       paymentSchedules: [
         {
-          id: "c".repeat(24), installment: 1, scheduleVersion: 2, isCurrent: true,
+          installment: 1, scheduleVersion: 2, isCurrent: true,
           dueDate: new Date("2026-11-15T00:00:00.000Z"), principal: 400000,
           interest: 10000, totalDue: 410000, balance: 600000, paidAmount: 410000,
           paidAt, status: "PAID"
         },
         {
-          id: "d".repeat(24), installment: 2, scheduleVersion: 2, isCurrent: true,
+          installment: 2, scheduleVersion: 2, isCurrent: true,
           dueDate, principal: 590000, interest: 10000, totalDue: 600000,
           balance: 0, paidAmount: 100000, paidAt: null, status: "PARTIALLY_PAID"
         },
         {
-          id: "e".repeat(24), installment: 1, scheduleVersion: 1, isCurrent: false,
+          installment: 1, scheduleVersion: 1, isCurrent: false,
           dueDate: new Date("2026-11-15T00:00:00.000Z"), principal: 450000,
           interest: 10000, totalDue: 460000, balance: 550000, paidAmount: 0,
           paidAt: null, status: "PENDING"
         }
       ],
-      payments: [{ id: "f".repeat(24), amount: 510000, paymentDate, status: "CONFIRMED" }]
+      payments: [{ amount: 510000, paymentDate, status: "CONFIRMED" }]
     }
   });
 
@@ -81,6 +80,9 @@ test("el portal público devuelve cronograma vigente, saldo, siguiente cuota e h
   assert.equal(result.loan.nextInstallment.installment, 2);
   assert.equal(result.loan.nextInstallment.outstanding, 500000);
   assert.equal(result.loan.payments.length, 1);
+  assert.equal("id" in result.loan.schedule[0], false);
+  assert.equal("id" in result.loan.scheduleHistory[0].installments[0], false);
+  assert.equal("id" in result.loan.payments[0], false);
   assert.equal("notes" in result.loan.payments[0], false);
   assert.equal("applicant" in result, false);
   assert.equal(calls.updated, 1);
