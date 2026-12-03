@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import { LockOutlined, SafetyCertificateOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Form, Input, Typography } from "antd";
 import { useState } from "react";
@@ -107,7 +108,7 @@ export default function LoginPage() {
             />
           </Form.Item>
           <div className="login-options">
-            <Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
+            <Link to={ROUTES.forgotPassword}>¿Olvidaste tu contraseña?</Link>
           </div>
           <Button
             htmlType="submit"
@@ -123,7 +124,7 @@ export default function LoginPage() {
           Modo local:Puedes usar cualquier contraseña
           de 6 caracteres con un correo demo.
         </p>
-        <p className="login-register-link">¿Todavía no tienes una cuenta? <Link to="/registro">Crear mi registro solidario</Link></p>
+        <p className="login-register-link">¿Todavía no tienes una cuenta? <Link to={ROUTES.register}>Crear mi registro solidario</Link></p>
       </Card>
     </main>
   );

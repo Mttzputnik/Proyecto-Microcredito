@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import {
   ArrowRightOutlined,
   CheckCircleFilled,
@@ -32,10 +33,10 @@ export default function ApplicantHomePage() {
         action={
           <Space wrap>
             <Button type="primary" icon={<FileTextOutlined />}>
-              <Link to="/applicant/application">Ver mi solicitud</Link>
+              <Link to={ROUTES.applicant.application}>Ver mi solicitud</Link>
             </Button>
             <Button type="primary" icon={<FileAddOutlined />}>
-              <Link to="/applicant/application/new">Nueva solicitud</Link>
+              <Link to={ROUTES.newApplication}>Nueva solicitud</Link>
             </Button>
           </Space>
         }
@@ -58,7 +59,7 @@ export default function ApplicantHomePage() {
               value={mockApplications[0].amount}
               formatter={(value) => cop(value)}
             />
-            <Link to="/applicant/application">
+            <Link to={ROUTES.applicant.application}>
               Consultar solicitud <ArrowRightOutlined />
             </Link>
           </Card>
@@ -70,7 +71,7 @@ export default function ApplicantHomePage() {
               value={mockLoan.balance}
               formatter={(value) => cop(value)}
             />
-            <Link to="/applicant/loan">
+            <Link to={ROUTES.applicant.loan}>
               Ver mi préstamo <ArrowRightOutlined />
             </Link>
           </Card>

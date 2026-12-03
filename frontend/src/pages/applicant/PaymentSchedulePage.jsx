@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import {
   CalendarOutlined,
   DownloadOutlined,
@@ -120,7 +121,7 @@ export default function PaymentSchedulePage() {
             es informativo y cualquier modificación debe ser confirmada por un
             funcionario.
           </p>
-          <Link to="/applicant/help">Ir a ayuda</Link>
+          <Link to={ROUTES.applicant.help}>Ir a ayuda</Link>
         </div>
       </Card>
     </div>

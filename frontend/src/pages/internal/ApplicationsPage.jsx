@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import { Alert, Card, Input, Select, Space, Table, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -52,7 +53,7 @@ export default function ApplicationsPage() {
       dataIndex: "applicationNumber",
       key: "applicationNumber",
       render: (value, record) => (
-        <Link to={`/internal/applications/${record.id}`}>
+        <Link to={ROUTES.internal.application(record.id)}>
           <strong>{value || record.id}</strong>
         </Link>
       ),
@@ -86,7 +87,7 @@ export default function ApplicationsPage() {
       title: "Acción",
       key: "action",
       render: (_, record) => (
-        <Link to={`/internal/applications/${record.id}/review`}>Revisar</Link>
+        <Link to={ROUTES.internal.applicationReview(record.id)}>Revisar</Link>
       ),
     },
   ];

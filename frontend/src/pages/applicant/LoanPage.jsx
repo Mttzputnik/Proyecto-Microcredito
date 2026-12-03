@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import { CalendarOutlined, DollarOutlined } from "@ant-design/icons";
 import { Button, Card, Col, Descriptions, Row, Table } from "antd";
 import { Link } from "react-router-dom";
@@ -63,7 +64,7 @@ export default function LoanPage() {
         <div className="card-heading">
           <h2>Pagos confirmados</h2>
           <Button type="primary">
-            <Link to="/applicant/loan/schedule">Ver cronograma completo</Link>
+            <Link to={ROUTES.applicant.schedule}>Ver cronograma completo</Link>
           </Button>
         </div>
         <Table

@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import { Alert, Card, Input, Table, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -37,7 +38,7 @@ export default function ApplicantsPage() {
       title: "Nombre",
       key: "name",
       render: (_, record) => (
-        <Link to={`/internal/applicants/${record.id}`}>
+        <Link to={ROUTES.internal.applicant(record.id)}>
           <strong>
             {record.firstName} {record.lastName}
           </strong>

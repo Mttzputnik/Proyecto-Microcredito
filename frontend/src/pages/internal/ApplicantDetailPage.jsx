@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import {
   Alert,
   Button,
@@ -168,7 +169,7 @@ export default function ApplicantDetailPage() {
             {applicant.applications?.length ? (
               applicant.applications.map((application) => (
                 <div key={application.id} className="related-item">
-                  <Link to={`/internal/applications/${application.id}`}>
+                  <Link to={ROUTES.internal.application(application.id)}>
                     <strong>{application.applicationNumber}</strong>
                   </Link>
                   <div>

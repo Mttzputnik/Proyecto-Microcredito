@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import {
   ArrowLeftOutlined,
   LockOutlined,
@@ -61,7 +62,7 @@ export default function ForgotPasswordPage() {
             message="Revisa tu correo"
             description="Si existe una cuenta asociada, recibirás instrucciones para recuperar el acceso."
             action={
-              <Link to="/login">
+              <Link to={ROUTES.login}>
                 <Button type="link">Volver al ingreso</Button>
               </Link>
             }
@@ -103,7 +104,7 @@ export default function ForgotPasswordPage() {
               Enviar instrucciones
             </Button>
             <Button type="link" block icon={<ArrowLeftOutlined />}>
-              <Link to="/login">Volver al ingreso</Link>
+              <Link to={ROUTES.login}>Volver al ingreso</Link>
             </Button>
           </Form>
         )}
