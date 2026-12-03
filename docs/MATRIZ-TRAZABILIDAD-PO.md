@@ -1,6 +1,6 @@
 # Matriz de trazabilidad de Product Owner
 
-**Corte documental:** 25 de noviembre de 2026  
+**Corte documental:** 3 de diciembre de 2026  
 **Fuente funcional:** [RESPUESTAS-PRODUCT-OWNER.md](RESPUESTAS-PRODUCT-OWNER.md)  
 **Estado técnico:** revisado contra la estructura de `main` y los documentos de implementación disponibles.
 
@@ -12,7 +12,7 @@ Esta matriz relaciona cada requisito con los componentes y pruebas existentes. �
 | PO-02 | Seguimiento privado mediante credencial y preservación de datos originales | `ApplicationTrackingCredential`, `ApplicationApplicantSnapshot`, rutas públicas de solicitud y seguimiento | `applicationTracking.test.js`, `applicantSubmission.test.js`, `integration.flow.test.js` | Implementado en main |
 | PO-03 | Elegibilidad configurable, historial interno y política versionada | `evaluation.service.js`, `policy.service.js`, dominio de evaluación y modelos `CreditPolicy` / `RiskEvaluation` | `evaluation.test.js`, `evaluation.po03.test.js`, `policy.validator.test.js` | Implementado en main |
 | PO-04 | Decisión humana justificada y aprobación condicionada verificada | `applicationStatus.service.js`, `ConditionalApproval`, rutas de estado y verificación | `applicationStatus.test.js`, `states.test.js` | Implementado en main; corrección de test PR #38 |
-| PO-05 | Una reconsideración, oficial distinto y expediente original inmutable | `Reconsideration`, `ReconsiderationDocument`, rutas y servicio de reconsideración | `reconsideration.test.js`, `internalHistory.test.js`, integración | Implementado en main |
+| PO-05 | Una reconsideración, oficial distinto y expediente original inmutable; aceptación reactiva y reasigna | `Reconsideration`, `ReconsiderationDocument`, `reconsideration.service.js`; transición de `REJECTED` a `UNDER_REVIEW` en aceptación | `reconsideration.test.js`; `integration.flow.test.js` cubre estado, oficial asignado, decisión original y colas | Implementado en main (PR #24 y PR #50); ejecución local reciente no acreditada |
 | PO-06 | Días de mora y categorías 1–30, 31–60 y 61+ | `domain/arrears.js`, servicio de préstamos y monitor programado | `arrears.test.js`, `arrearsMonitoring.test.js` | Implementado en main |
 | PO-07 | Alertas preventivas y por mora, consulta y gestiones de cobro | Modelos `Alert` y `CollectionAction`, rutas de préstamos y monitor idempotente | `arrearsMonitoring.test.js`, `integration.flow.test.js` | Implementado en main |
 | PO-08 | Reestructuración con aprobación, aceptación y cronograma nuevo conservando el anterior | `RestructuringPolicy`, `LoanRestructuring`, `PaymentSchedule.scheduleVersion/isCurrent`, servicio de préstamos | `restructuring.domain.test.js`, `restructuring.permissions.test.js`, `restructuring.validator.test.js`, integración | Implementado en main; PR #31 y controles PR #37 |
@@ -28,6 +28,8 @@ Esta matriz relaciona cada requisito con los componentes y pruebas existentes. �
 - Los antecedentes saldados se muestran y solo generan espera si la política vigente lo define.
 - El solicitante no modifica el snapshot original después de presentar la solicitud.
 - La reconsideración no reemplaza la decisión inicial.
+- `ACCEPTED` reactiva la solicitud como `UNDER_REVIEW` y la reasigna al oficial que resolvió; no aprueba el crédito.
+- `UPHELD` mantiene `REJECTED` y no reasigna la solicitud.
 - La mora usa días calendario, día de vencimiento como día cero y zona `America/Bogota`.
 - Los pagos confirmados y cronogramas anteriores se conservan.
 - El comité supervisor recibe reportes agregados y no permisos operativos generales.
