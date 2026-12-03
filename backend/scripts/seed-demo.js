@@ -18,6 +18,7 @@ const monthsAgo = (months) => {
   date.setUTCMonth(date.getUTCMonth() - months);
   return date;
 };
+const trackingTokenFor = (key) => `DEMO-TRACKING-TOKEN-${key}-2026-ONLY-FOR-LOCAL-TESTING`;
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 
 if (process.env.NODE_ENV === "production") {
@@ -136,7 +137,7 @@ async function main() {
       }
     });
 
-    const token = `DEMO-TRACKING-TOKEN-${item.applicantKey}-2026-ONLY-FOR-LOCAL-TESTING`;
+    const token = trackingTokenFor(item.applicantKey);
     await prisma.applicationTrackingCredential.upsert({
       where: { applicationId: application.id },
       update: {},
@@ -291,6 +292,8 @@ async function main() {
   console.log("- MC-DEMO-2026-0001: UNDER_REVIEW");
   console.log("- MC-DEMO-2026-0002: REJECTED + reconsideración pendiente");
   console.log("- MC-DEMO-2026-0003: APPROVED + préstamo activo, cronograma, pago parcial y mora demostrativa");
+  console.log("\\nCredenciales privadas de seguimiento (solo demo local):");
+  for (const item of applicationCases) console.log(`- ${item.number}: ${trackingTokenFor(item.applicantKey)}`);
   console.log("\nNo se creó una política de reestructuración porque sus parámetros deben proceder de una definición aprobada por el PO.");
   console.log("Las cuentas existentes no se modificaron. Cambia DEMO_SEED_PASSWORD antes de ejecutar si necesitas otra contraseña para usuarios demo nuevos.");
 }
