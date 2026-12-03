@@ -54,18 +54,18 @@ app.get("/api/health", (_req, res) => res.status(200).json({
   timestamp: new Date().toISOString()
 }));
 
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/applicants", applicantRoutes);
+app.use("/api/autenticacion", authRoutes);
+app.use("/api/usuarios", userRoutes);
+app.use("/api/solicitantes", applicantRoutes);
 // El router público (POST / del formulario) va primero; el de gestión exige sesión.
-app.use("/api/applications", applicationRoutes);
-app.use("/api/applications", applicationManagementRoutes);
-app.use("/api/applications", applicationEvaluationRoutes);
-app.use("/api/reconsiderations", reconsiderationRoutes);
-app.use("/api/policies", policyRoutes);
-app.use("/api/loans", loanRoutes);
-app.use("/api/reports", reportRoutes);
-app.use("/api/audit", auditRoutes);
+app.use("/api/solicitudes", applicationRoutes);
+app.use("/api/solicitudes", applicationManagementRoutes);
+app.use("/api/solicitudes", applicationEvaluationRoutes);
+app.use("/api/reconsideraciones", reconsiderationRoutes);
+app.use("/api/politicas", policyRoutes);
+app.use("/api/prestamos", loanRoutes);
+app.use("/api/reportes", reportRoutes);
+app.use("/api/auditoria", auditRoutes);
 
 app.use((req, res) => res.status(404).json({
   success: false,
