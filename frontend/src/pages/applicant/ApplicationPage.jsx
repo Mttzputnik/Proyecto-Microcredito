@@ -76,7 +76,7 @@ export default function ApplicationPage() {
           reconsideración.
         </span>
         <Button>
-          <Link to=ROUTES.reconsideration>
+          <Link to={ROUTES.reconsideration}>
             Solicitar reconsideración
           </Link>
         </Button>
