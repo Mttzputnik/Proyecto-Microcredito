@@ -1,11 +1,39 @@
 import { ROUTES } from "../../routes/paths";
-import { ArrowLeftOutlined, CheckCircleOutlined, UserAddOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Form, Input, Select, Typography } from "antd";
-import { useState } from "react";
+import { ArrowLeftOutlined, FileAddOutlined } from "@ant-design/icons";
+import { Button, Card, Typography } from "antd";
 import { Link } from "react-router-dom";
 
 export default function RegisterPage() {
-  const [submitted, setSubmitted] = useState(false);
-  if (submitted) return <main className="register-page"><div className="register-card confirmation-card"><div className="confirmation-icon"><CheckCircleOutlined /></div><span className="eyebrow">Registro recibido</span><Typography.Title level={1}>Gracias por acercarte.</Typography.Title><p>Preparamos tus datos para que la cooperativa pueda validar tu información y acompañarte en el siguiente paso.</p><Alert showIcon type="info" message="La activación de cuentas se conectará al backend cuando esté disponible el endpoint de registro." /><Link to={ROUTES.login}><Button type="primary" size="large">Ir al ingreso</Button></Link></div></main>;
-  return <main className="register-page"><div className="register-intro"><Link to="/" className="brand-mark"><span className="brand-symbol">+</span><span>Solidaridad <strong>Microfinanzas</strong></span></Link><div><span className="eyebrow">Empieza de forma sencilla</span><h1>Tu proyecto merece una conversación.</h1><p>Déjanos tus datos básicos y te orientaremos sobre las opciones de la cooperativa.</p></div><Link to="/"><ArrowLeftOutlined /> Volver a la página principal</Link></div><Card className="register-card"><div className="login-icon"><UserAddOutlined /></div><Typography.Title level={2}>Crear registro solidario</Typography.Title><p className="register-description">Completa este formulario con calma. Solo pedimos la información necesaria para contactarte.</p><Form layout="vertical" onFinish={() => setSubmitted(true)}><Form.Item name="name" label="Nombre completo" rules={[{ required: true, message: "Escribe tu nombre" }]}><Input size="large" placeholder="Ej. María Rodríguez" /></Form.Item><Form.Item name="email" label="Correo electrónico" rules={[{ required: true, type: "email", message: "Escribe un correo válido" }]}><Input size="large" placeholder="nombre@ejemplo.com" /></Form.Item><Form.Item name="phone" label="Número de teléfono" rules={[{ required: true, message: "Escribe un número de contacto" }]}><Input size="large" placeholder="300 000 0000" /></Form.Item><Form.Item name="interest" label="¿Qué te gustaría hacer?" rules={[{ required: true, message: "Selecciona una opción" }]}><Select size="large" placeholder="Selecciona una opción" options={[{ value: "microcredito", label: "Solicitar un microcrédito" }, { value: "asesoria", label: "Recibir orientación financiera" }, { value: "asociado", label: "Conocer la cooperativa" }]} /></Form.Item><Button htmlType="submit" type="primary" size="large" block>Enviar mis datos</Button></Form><p className="register-login-link">¿Ya tienes cuenta? <Link to={ROUTES.login}>Ingresa aquí</Link></p></Card></main>;
+  return (
+    <main className="register-page">
+      <div className="register-intro">
+        <Link to={ROUTES.home} className="brand-mark">
+          <span className="brand-symbol">+</span>
+          <span>Solidaridad <strong>Microfinanzas</strong></span>
+        </Link>
+        <div>
+          <span className="eyebrow">Solicitudes sin crear una cuenta</span>
+          <h1>Comienza con tu solicitud.</h1>
+          <p>El proceso de microcrédito no requiere que el solicitante cree una cuenta o contraseña.</p>
+        </div>
+        <Link to={ROUTES.home}><ArrowLeftOutlined /> Volver al inicio</Link>
+      </div>
+      <Card className="register-card">
+        <div className="login-icon"><FileAddOutlined /></div>
+        <Typography.Title level={2}>¿Quieres solicitar un microcrédito?</Typography.Title>
+        <p className="register-description">
+          Presenta tu información mediante el formulario guiado. Al finalizar recibirás un número de solicitud y una credencial privada para consultar su estado.
+        </p>
+        <Link to={ROUTES.newApplication}>
+          <Button type="primary" size="large" block>Iniciar solicitud</Button>
+        </Link>
+        <p className="register-login-link">
+          ¿Ya presentaste una solicitud? <Link to={ROUTES.trackApplication}>Consultar seguimiento</Link>
+        </p>
+        <p className="register-login-link">
+          ¿Eres funcionario de la cooperativa? <Link to={ROUTES.login}>Ingresar al sistema</Link>
+        </p>
+      </Card>
+    </main>
+  );
 }
