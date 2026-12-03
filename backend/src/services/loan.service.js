@@ -352,6 +352,10 @@ export async function monitorArrears(prisma, {
       });
     }
     return { checked: schedules.length, updated: updatedCount, alertsCreated, upcomingDays };
+  }, {
+    // El monitor puede procesar muchas cuotas y registrar una auditoría por alerta.
+    // En MongoDB remoto, 5 segundos no son suficientes para completar ese trabajo atómico.
+    timeout: 30_000
   });
 }
 
