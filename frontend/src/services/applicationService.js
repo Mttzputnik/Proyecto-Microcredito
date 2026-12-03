@@ -10,7 +10,7 @@ export async function createLoanApplication(payload) {
   return response.data.data;
 }
 export async function trackLoanApplication(credentials) {
-  const response = await client.post("/applications/track", credentials);
+  const response = await client.post("/applications/seguimiento", credentials);
   return response.data.data;
 }
 
@@ -44,13 +44,13 @@ export const applicationService = {
   },
   async history(id) {
     if (useApi) {
-      const response = await client.get(`/applications/${id}/history`);
+      const response = await client.get(`/applications/${id}/historial`);
       return response.data.data;
     }
     return wait([]);
   },
   async updateStatus(id, payload) {
-    const response = await client.patch(`/applications/${id}/status`, payload);
+    const response = await client.patch(`/applications/${id}/estado`, payload);
     return response.data.data;
   },
   getMine: () => wait(mockApplications[0]),
