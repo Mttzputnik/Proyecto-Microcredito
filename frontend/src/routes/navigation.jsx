@@ -1,4 +1,5 @@
-import { ROUTES, roleHome } from "./paths";
+import { ROUTES } from "./paths";
+export { roleHome } from "./paths";
 import {
   AlertOutlined,
   BarChartOutlined,
