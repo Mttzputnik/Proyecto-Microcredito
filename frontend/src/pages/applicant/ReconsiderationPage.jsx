@@ -57,7 +57,7 @@ export default function ReconsiderationPage() {
           subTitle="La solicitud fue asignada a un oficial diferente. La decisión original y los datos iniciales permanecen intactos."
           extra={[
             <p key="reference">Referencia: {submitted.id}</p>,
-            <Link key="back" to=ROUTES.applicant.application><Button type="primary">Volver a mi solicitud</Button></Link>,
+            <Link key="back" to={ROUTES.applicant.application}><Button type="primary">Volver a mi solicitud</Button></Link>,
           ]}
         />
       </div>
@@ -70,7 +70,7 @@ export default function ReconsiderationPage() {
         eyebrow="Mi solicitud"
         title="Pedir reconsideración"
         description="Puedes solicitar una revisión una sola vez si tienes información complementaria o argumentos nuevos."
-        action={<Button icon={<ArrowLeftOutlined />}><Link to=ROUTES.applicant.application>Volver a mi solicitud</Link></Button>}
+        action={<Button icon={<ArrowLeftOutlined />}><Link to={ROUTES.applicant.application}>Volver a mi solicitud</Link></Button>}
       />
       <Alert
         type="warning"
