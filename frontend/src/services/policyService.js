@@ -2,7 +2,7 @@ import client from "../api/client";
 
 export const policyService = {
   async getActive() {
-    const response = await client.get("/policies/active");
+    const response = await client.get("/policies/vigente");
     return response.data.data;
   },
   async list() {
