@@ -11,6 +11,7 @@ const statusColors = { PENDING_DISBURSEMENT: "gold", ACTIVE: "green", PAID: "blu
 
 export default function LoansPage() {
   const [loans, setLoans] = useState([]);
+  const [applicationsToFormalize, setApplicationsToFormalize] = useState([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState();
   const [selected, setSelected] = useState(null);
@@ -23,7 +24,14 @@ export default function LoansPage() {
 
   const load = async () => {
     setLoading(true);
-    try { const result = await loanService.list({ status }); setLoans(result.data || []); }
+    try {
+      const [result, applications] = await Promise.all([
+        loanService.list({ status }),
+        loanService.listApplicationsPendingFormalization()
+      ]);
+      setLoans(result.data || []);
+      setApplicationsToFormalize(applications || []);
+    }
     catch (error) { message.error(error.response?.data?.message || "No fue posible cargar los préstamos."); }
     finally { setLoading(false); }
   };
@@ -42,6 +50,16 @@ export default function LoansPage() {
       await openDetail(selected); await load();
     } catch (error) { message.error(error.response?.data?.message || "No fue posible registrar el desembolso."); }
     finally { setSaving(false); }
+  };
+  const formalizeApplication = async (application) => {
+    setSaving(true);
+    try {
+      await loanService.formalize(application.id);
+      message.success("Préstamo formalizado y agregado a pendientes de desembolso.");
+      await load();
+    } catch (error) {
+      message.error(error.response?.data?.message || "No fue posible formalizar la solicitud.");
+    } finally { setSaving(false); }
   };
   const submitPayment = async (values) => {
     setSaving(true);
@@ -87,6 +105,26 @@ export default function LoansPage() {
     { title: "Estado", dataIndex: "status", key: "status", render: (v) => <Tag color={statusColors[v]}>{statusLabels[v] || v}</Tag> },
     { title: "Acciones", key: "actions", render: (_, row) => <Button icon={<EyeOutlined />} onClick={() => openDetail(row)}>Detalle</Button> },
   ];
+  const formalizationColumns = [
+    { title: "Solicitud", dataIndex: "applicationNumber", key: "applicationNumber" },
+    { title: "Solicitante", key: "applicant", render: (_, row) => `${row.applicant?.firstName || ""} ${row.applicant?.lastName || ""}`.trim() || "—" },
+    { title: "Documento", key: "document", render: (_, row) => row.applicant?.documentNumber || "—" },
+    { title: "Capital aprobado", dataIndex: "requestedAmount", key: "requestedAmount", render: cop },
+    { title: "Plazo", dataIndex: "requestedTerm", key: "requestedTerm", render: (value) => `${value} meses` },
+    {
+      title: "Acción",
+      key: "action",
+      render: (_, application) => (
+        <Button type="primary" loading={saving} onClick={() => Modal.confirm({
+          title: "Formalizar préstamo",
+          content: `Se creará un préstamo pendiente de desembolso para la solicitud ${application.applicationNumber}.`,
+          okText: "Formalizar",
+          cancelText: "Cancelar",
+          onOk: () => formalizeApplication(application)
+        })}>Formalizar</Button>
+      )
+    }
+  ];
 
   return <div className="portal-page">
     <PageHeader eyebrow="Operación financiera" title="Gestión de préstamos" description="Consulta préstamos formalizados, registra desembolsos y administra pagos confirmados." action={<Button icon={<ReloadOutlined />} onClick={load}>Actualizar</Button>} />
@@ -97,6 +135,17 @@ export default function LoansPage() {
           options={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))} />
       </Space>
       <Table rowKey="id" columns={columns} dataSource={loans} loading={loading} pagination={{ pageSize: 10 }} scroll={{ x: 900 }} locale={{ emptyText: <Empty description="No hay préstamos para mostrar." /> }} />
+    </Card>
+    <Card title="Solicitudes aprobadas pendientes de formalización" className="detail-card" style={{ marginTop: 20 }}>
+      <Table
+        rowKey="id"
+        columns={formalizationColumns}
+        dataSource={applicationsToFormalize}
+        loading={loading}
+        pagination={{ pageSize: 10 }}
+        scroll={{ x: 900 }}
+        locale={{ emptyText: <Empty description="No hay solicitudes aprobadas pendientes de formalización." /> }}
+      />
     </Card>
     <Drawer title={selected?.loanNumber || "Detalle del préstamo"} width={760} open={detailOpen} onClose={() => setDetailOpen(false)}>
       {selected && <>
