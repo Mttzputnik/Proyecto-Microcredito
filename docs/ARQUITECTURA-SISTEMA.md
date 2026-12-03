@@ -82,6 +82,9 @@ Ubicación: `backend/src`.
 2. El sistema conserva los datos y decisión originales.
 3. La reconsideración se asigna a un oficial distinto.
 4. Se registra una única decisión de reconsideración, vinculada al expediente original.
+5. Si el resultado es `ACCEPTED`, la solicitud pasa de `REJECTED` a `UNDER_REVIEW` y se reasigna al oficial que resolvió la reconsideración.
+6. Si el resultado es `UPHELD`, la solicitud permanece `REJECTED` y no cambia su asignación.
+7. La decisión original y su justificación no se sobrescriben; la transición, reasignación y resolución se registran en auditoría dentro de la misma transacción.
 
 ### 3.4 Formalización, pagos y mora
 
