@@ -34,7 +34,7 @@ El sistema **no toma decisiones crediticias autónomas**. La evaluación genera 
 - Políticas de crédito versionadas y evaluación configurable.
 - Verificación de residencia y antecedentes internos.
 - Decisiones justificadas y aprobación condicionada con verificación.
-- Reconsideración única, asignada a un oficial distinto y sin sobrescribir la decisión original.
+- Reconsideración única, asignada a un oficial distinto y sin sobrescribir la decisión original; al aceptarse vuelve a `UNDER_REVIEW` y queda asignada al oficial revisor, mientras que un rechazo confirmado mantiene `REJECTED`.
 - Formalización y desembolso administrativo de préstamos.
 - Generación y consulta de cronogramas de pago.
 - Registro de pagos, actualización de mora, alertas y gestiones de cobro.
@@ -89,6 +89,7 @@ Proyecto-Microcredito/
 | [Arquitectura](docs/ARQUITECTURA-SISTEMA.md) | Capas, módulos y flujos |
 | [Modelo de datos](docs/MODELO-DATOS.md) | Entidades y relaciones Prisma |
 | [API](docs/API.md) | Rutas HTTP identificadas en el backend |
+| [Implementación PO-05](docs/IMPLEMENTACION-PO-05-RECONSIDERACION.md) | Flujo, transiciones y auditoría de reconsideraciones |
 | [Seguridad y permisos](docs/SEGURIDAD-Y-PERMISOS.md) | Roles, permisos y límites |
 | [Informe de pruebas](docs/INFORME-DE-PRUEBAS.md) | Evidencia disponible y validaciones pendientes |
 | [Decisiones de arquitectura](docs/DECISIONES-ARQUITECTURA.md) | ADR y límites técnicos |

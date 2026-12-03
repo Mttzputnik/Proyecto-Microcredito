@@ -4,7 +4,7 @@
 **Base funcional:** `docs/RESPUESTAS-PRODUCT-OWNER.md`  
 **Estado:** propuesta de trabajo; las tareas no implican que estén implementadas.
 
-## Estado vigente de implementación (25 de noviembre de 2026)
+## Estado vigente de implementación (3 de diciembre de 2026)
 
 Esta tabla es el resumen vigente del estado observado en `main`. Los estados históricos que aparecen dentro de las descripciones originales de cada PO se conservan como registro de planificación y **no prevalecen sobre esta tabla**.
 
@@ -23,7 +23,7 @@ Esta tabla es el resumen vigente del estado observado en `main`. Los estados his
 | PO-11 | Auditoría de operaciones críticas | Implementado en `main`; PR #36 |
 | PO-12 | Regresión y aceptación integral | Pruebas preparadas; ejecución integral contra MongoDB aislada `_test` pendiente de evidencia actual |
 
-**Importante:** implementado en el repositorio no significa validado en producción. La ejecución de pruebas y el build se registran por separado en [INFORME-DE-PRUEBAS.md](INFORME-DE-PRUEBAS.md). La última corrección de prueba PO-04 fue integrada en PR #38; no se dispone aquí de un nuevo conteo cuantitativo posterior a esa corrección.
+**Importante:** implementado en el repositorio no significa validado en producción. No existe en `docs/` un informe consolidado de ejecución reciente; los resultados deben registrarse con evidencia local. La PR #50 integra la transición de estado posterior a una reconsideración aceptada. La ejecución integral PO-12 contra MongoDB aislada `_test` continúa pendiente de evidencia actual.
 
 ## Convenciones
 
@@ -125,7 +125,7 @@ Esta tabla es el resumen vigente del estado observado en `main`. Los estados his
 
 ### PO-05 — Implementar reconsideración única e imparcial
 **Prioridad:** P1  
-**Estado:** mock en frontend; flujo backend pendiente según revisión.
+**Estado:** implementado en `main`; flujo integrado mediante PR #24 y corrección de transición posterior mediante PR #50.
 
 **Trabajo:**
 - Crear un flujo de reconsideración asociado a una solicitud rechazada.
@@ -133,6 +133,8 @@ Esta tabla es el resumen vigente del estado observado en `main`. Los estados his
 - Registrar el oficial que decidió originalmente y exigir un oficial distinto para reconsiderar.
 - Impedir una segunda reconsideración.
 - Registrar resultado, justificación, responsable y fecha en el expediente original.
+- Si el resultado es `ACCEPTED`, reactivar la solicitud en `UNDER_REVIEW` y asignarla al oficial diferente que resolvió la reconsideración.
+- Si el resultado es `UPHELD`, mantener la solicitud en `REJECTED` y no reasignarla.
 - Preservar la decisión y los documentos iniciales.
 
 **Puntos de entrada:** `backend/src/domain/states.js`, rutas/servicios de aplicaciones, esquema Prisma y auditoría; `frontend/src/pages/applicant/ReconsiderationPage.jsx`, servicio de reconsideración.
@@ -143,8 +145,10 @@ Esta tabla es el resumen vigente del estado observado en `main`. Los estados his
 - El oficial asignado no puede ser el autor de la decisión original.
 - Los datos originales no cambian; los nuevos soportes quedan anexados como información complementaria.
 - El resultado queda vinculado al expediente original y no sobrescribe la decisión inicial.
+- La aceptación no equivale a aprobar el crédito: únicamente devuelve el expediente al estado `UNDER_REVIEW`.
+- La transición de estado y la reasignación se registran en auditoría dentro de la misma transacción.
 
-**Pruebas:** solicitud no rechazada; segundo intento; mismo oficial; alteración de datos originales; persistencia del resultado e historial.
+**Pruebas:** solicitud no rechazada; segundo intento; mismo oficial; aceptación con reactivación/reasignación; rechazo confirmado sin cambios; conservación de la decisión original y colas de oficiales.
 
 ## Fase D — Mora, alertas y gestión administrativa
 
