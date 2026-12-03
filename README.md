@@ -12,7 +12,7 @@ El sistema **no toma decisiones crediticias autónomas**. La evaluación genera 
 
 | Nombre Completo | Código / ID |
 | :--- | :---: |
-| Andres Santiago Restrepo Duque | 11419 |
+| Andres Santiago Restrepo Duque | 6836 |
 | Mateo Andrés Fracica Calderón | 11419 |
 | Andrés Felipe Ríos Castaño | 31381 |
 
