@@ -6,7 +6,7 @@ const useApi = (import.meta.env.VITE_AUTH_MODE || "api") === "api";
 export const applicantService = {
   async list({ search = "", page = 1, limit = 20 } = {}) {
     if (useApi) {
-      const response = await client.get("/applicants", {
+      const response = await client.get("/solicitantes", {
         params: { ...(search ? { search } : {}), page, limit },
       });
       return response.data;
@@ -36,7 +36,7 @@ export const applicantService = {
   },
   async getById(id) {
     if (useApi) {
-      const response = await client.get(`/applicants/${id}`);
+      const response = await client.get(`/solicitantes/${id}`);
       return response.data.data;
     }
     const response = await this.list({ limit: 50 });
@@ -44,7 +44,7 @@ export const applicantService = {
   },
   async update(id, changes) {
     if (!useApi) return wait({ ...changes, id });
-    const response = await client.patch(`/applicants/${id}`, changes);
+    const response = await client.patch(`/solicitantes/${id}`, changes);
     return response.data.data;
   },
 };
