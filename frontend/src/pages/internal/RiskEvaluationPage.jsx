@@ -4,6 +4,7 @@ import { ArrowLeftOutlined, CheckCircleOutlined, FileTextOutlined, InfoCircleOut
 import { Link, useParams } from "react-router-dom";
 import { PageHeader } from "../../components/GeneralComponents";
 import { AuditTimeline, JustificationBlock } from "../../components/DecisionComponents";
+import { applicationService } from "../../services/applicationService";
 import { riskService } from "../../services/riskService";
 
 const cop = (value) => value == null ? "No disponible" : new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(value);
@@ -26,6 +27,7 @@ export default function RiskEvaluationPage() {
   const [evaluation, setEvaluation] = useState(null);
   const [saving, setSaving] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
+  const [startingReview, setStartingReview] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState("");
   const [decisionForm] = Form.useForm();
@@ -45,6 +47,17 @@ export default function RiskEvaluationPage() {
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
+
+  const startReview = async () => {
+    setStartingReview(true); setError("");
+    try {
+      await applicationService.updateStatus(id, { status: "UNDER_REVIEW" });
+      message.success("La solicitud pasó a revisión.");
+      await load();
+    } catch (err) {
+      setError(err.response?.data?.message || "No fue posible iniciar la revisión.");
+    } finally { setStartingReview(false); }
+  };
 
   const runEvaluation = async () => {
     setEvaluating(true); setError("");
@@ -115,7 +128,11 @@ export default function RiskEvaluationPage() {
     <Row gutter={[18, 18]}>
       <Col xs={24} xl={15}>
         <Card className="detail-card risk-section">
-          <div className="card-heading"><div><span className="eyebrow">Información del solicitante</span><h2>{applicant.firstName} {applicant.lastName}</h2></div><Tag color="blue">{application.status}</Tag></div>
+          <div className="card-heading"><div><span className="eyebrow">Información del solicitante</span><h2>{applicant.firstName} {applicant.lastName}</h2></div>
+            <div><Tag color="blue">{application.status}</Tag>
+              {application.status === "SUBMITTED" && <Button type="primary" loading={startingReview} onClick={startReview}>Iniciar revisión</Button>}
+            </div>
+          </div>
           <Descriptions column={{ xs: 1, sm: 2 }} items={[
             { key: "document", label: "Documento", children: `${applicant.documentType} ${applicant.documentNumber}` },
             { key: "location", label: "Residencia declarada", children: `${applicant.address || "Dirección no registrada"} · ${applicant.municipality || "Sin municipio"} · Zona ${applicant.residenceZone || "no indicada"}` },
@@ -150,7 +167,7 @@ export default function RiskEvaluationPage() {
           <div className="card-heading"><div><span className="eyebrow">Indicadores de elegibilidad</span><h2>Resultado de la evaluación</h2></div>
             <Tag icon={<InfoCircleOutlined />} color="gold">Apoyo a decisión humana</Tag>
           </div>
-          <Button type="primary" icon={<ReloadOutlined />} loading={evaluating} onClick={runEvaluation}>Ejecutar evaluación con política vigente</Button>
+          <Button type="primary" icon={<ReloadOutlined />} loading={evaluating} onClick={runEvaluation} disabled={application.status !== "UNDER_REVIEW"}>Ejecutar evaluación con política vigente</Button>
           {!evaluation ? <Alert className="risk-alert" type="info" showIcon message="Aún no hay una evaluación registrada." description="Ejecuta la evaluación para aplicar los criterios configurados y guardar su resultado en el historial." />
             : <>
               <Alert className="risk-alert" type={evaluation.result === "SUPPORTS_APPROVAL" ? "success" : evaluation.result === "SUPPORTS_REJECTION" ? "error" : "warning"}
