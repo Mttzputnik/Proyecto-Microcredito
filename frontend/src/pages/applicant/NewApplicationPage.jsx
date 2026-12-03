@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 import { useState } from "react";
 import {
   Alert,
@@ -186,7 +187,7 @@ export default function NewApplicationPage() {
           />
         )}
         <div style={{ textAlign: "center" }}>
-          <Link to="/seguimiento"><Button>Consultar el estado de mi solicitud</Button></Link>
+          <Link to={ROUTES.trackApplication}><Button>Consultar el estado de mi solicitud</Button></Link>
         </div>
       </div>
     );
