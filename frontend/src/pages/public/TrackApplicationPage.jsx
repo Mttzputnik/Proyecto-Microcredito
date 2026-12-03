@@ -42,13 +42,13 @@ export default function TrackApplicationPage() {
   return (
     <main className="register-page">
       <section className="register-intro">
-        <Link to=ROUTES.home className="brand-mark"><span className="brand-symbol">+</span><span>Solidaridad <strong>Microfinanzas</strong></span></Link>
+        <Link to={ROUTES.home} className="brand-mark"><span className="brand-symbol">+</span><span>Solidaridad <strong>Microfinanzas</strong></span></Link>
         <div>
           <span className="eyebrow">Seguimiento seguro</span>
           <h1>Consulta el estado de tu solicitud.</h1>
           <p>Ingresa el número de caso y el código privado que recibiste al registrar tu solicitud. No necesitas crear una cuenta.</p>
         </div>
-        <Link to=ROUTES.home>Volver a la página principal</Link>
+        <Link to={ROUTES.home}>Volver a la página principal</Link>
       </section>
       <Card className="register-card">
         <Typography.Title level={2}>Consultar solicitud</Typography.Title>
@@ -71,7 +71,7 @@ export default function TrackApplicationPage() {
             extra={
               <div>
                 <Tag color="blue">{statusLabels[result.status] || result.status}</Tag>
-                {result.status === "REJECTED" && <p><Link to=ROUTES.reconsideration>Solicitar reconsideración</Link></p>}
+                {result.status === "REJECTED" && <p><Link to={ROUTES.reconsideration}>Solicitar reconsideración</Link></p>}
                 <p style={{ marginTop: 12 }}>Fecha de registro: {new Date(result.createdAt).toLocaleString("es-CO")}</p>
                 <p>Última actualización: {new Date(result.updatedAt).toLocaleString("es-CO")}</p>
               </div>
