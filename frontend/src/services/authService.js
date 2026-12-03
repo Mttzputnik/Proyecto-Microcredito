@@ -34,6 +34,15 @@ export const authService = {
     return wait({ token: `mock-jwt-${user.id}`, user: normalizeUser(user) });
   },
   async getCurrentUser() {
+    if (authMode !== "api") {
+      const rawSession = sessionStorage.getItem("microcredito-session");
+      const session = rawSession ? JSON.parse(rawSession) : null;
+      if (!session?.user || !session?.token) {
+        throw new Error("No existe una sesión local válida.");
+      }
+      return normalizeUser(session.user);
+    }
+
     const response = await client.get("/autenticacion/actual");
     const user = response.data?.data || response.data?.user;
     if (!user?.id || !user?.role) {
