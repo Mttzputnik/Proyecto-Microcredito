@@ -28,6 +28,7 @@ export const ROUTES = {
     audit: "/portal-interno/auditoria",
     restructurings: "/portal-interno/reestructuraciones",
     reports: "/portal-interno/reportes",
+    users: "/portal-interno/usuarios",
   },
 };
 

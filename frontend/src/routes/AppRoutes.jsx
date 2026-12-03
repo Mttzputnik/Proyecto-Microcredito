@@ -29,6 +29,7 @@ import ReportsPage from "../pages/internal/ReportsPage";
 import LoansPage from "../pages/internal/LoansPage";
 import RestructuringsPage from "../pages/internal/RestructuringsPage";
 import ArrearsPage from "../pages/internal/ArrearsPage";
+import UsersPage from "../pages/internal/UsersPage";
 import UnauthorizedPage from "../pages/shared/UnauthorizedPage";
 
 function ProtectedRoute() {
@@ -46,10 +47,6 @@ function RoleRoute({ roles }) {
 const CREDIT_OFFICERS = ["CREDIT_OFFICER", "oficial_credito"];
 const INTERNAL_ACTORS = ["ADMIN", ...CREDIT_OFFICERS, "analista_riesgo", "administrativo", "comite_supervisor"];
 
-/**
- * Mantiene compatibilidad con enlaces guardados antes de la normalización.
- * Cada ruta antigua solo redirige; nunca vuelve a renderizar una página duplicada.
- */
 function LegacyRouteRedirect() {
   const { pathname, search, hash } = useLocation();
   const exact = {
@@ -86,7 +83,6 @@ function LegacyRouteRedirect() {
     match = pathname.match(/^\/internal\/applicants\/([^/]+)$/);
     if (match) destination = ROUTES.internal.applicant(match[1]);
   }
-
   return <Navigate to={destination ? `${destination}${search}${hash}` : ROUTES.home} replace />;
 }
 
@@ -138,10 +134,12 @@ export default function AppRoutes() {
             <Route element={<RoleRoute roles={["administrativo", "comite_supervisor"]} />}>
               <Route path="reportes" element={<ReportsPage />} />
             </Route>
+            <Route element={<RoleRoute roles={["ADMIN"]} />}>
+              <Route path="usuarios" element={<UsersPage />} />
+            </Route>
           </Route>
         </Route>
       </Route>
-
       <Route path="*" element={<LegacyRouteRedirect />} />
     </Routes>
   );
