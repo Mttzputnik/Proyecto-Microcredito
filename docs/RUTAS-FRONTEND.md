@@ -8,7 +8,8 @@ La fuente única de rutas canónicas es `frontend/src/routes/paths.js`. La defin
 
 - Enrutador: React Router DOM 7.
 - Contenedor: `BrowserRouter`, configurado en `frontend/src/App.jsx`.
-- Autenticación: token de Redux (`state.auth.token`).
+- Autenticación: token y usuario de Redux (`state.auth.token`, `state.auth.user`) con estado de verificación de sesión (`state.auth.status`).
+- Al iniciar la aplicación, si existe un token almacenado, se valida mediante `GET /api/autenticacion/actual` antes de permitir rutas privadas.
 - Autorización: rol de Redux (`state.auth.user?.role`).
 - Las rutas del frontend son navegación del navegador; los endpoints REST son contratos independientes documentados en `docs/API.md`. La API usa prefijos y acciones en español (por ejemplo, `/api/solicitudes` y `/api/prestamos`).
 
@@ -16,7 +17,7 @@ La fuente única de rutas canónicas es `frontend/src/routes/paths.js`. La defin
 
 | Guard | Comportamiento |
 |---|---|
-| `ProtectedRoute` | Permite continuar si existe un token. Si no existe, redirige a `/iniciar-sesion` y conserva la ubicación solicitada en `state.from`. |
+| `ProtectedRoute` | Mientras verifica una sesión almacenada muestra carga; permite continuar solo con token y sesión confirmada. Si no existe o no es válida, redirige a `/iniciar-sesion` y conserva la ubicación solicitada en `state.from`. |
 | `RoleRoute` | Permite continuar si el rol actual está autorizado. En caso contrario, redirige a `/sin-permisos`. |
 
 Roles contemplados:
@@ -38,8 +39,8 @@ Estas rutas no exigen token en el enrutador. Las validaciones de cada flujo y de
 |---|---|---|
 | `/` | `LandingPage` | Página de inicio. |
 | `/iniciar-sesion` | `LoginPage` | Inicio de sesión. |
-| `/registro` | `RegisterPage` | Registro de usuario. |
-| `/recuperar-contrasena` | `ForgotPasswordPage` | Recuperación de contraseña. |
+| `/registro` | `RegisterPage` | Orienta al solicitante hacia el formulario público; no crea cuentas. |
+| `/recuperar-contrasena` | `ForgotPasswordPage` | Informa que la recuperación automática aún no está habilitada; no invoca un endpoint inexistente. |
 | `/nueva-solicitud` | `NewApplicationPage` | Formulario público para registrar una solicitud. |
 | `/seguimiento` | `TrackApplicationPage` | Consulta segura del estado de una solicitud. |
 | `/reconsideracion` | `ReconsiderationPage` | Presentación de una reconsideración mediante número de solicitud y código privado. |
@@ -47,7 +48,7 @@ Estas rutas no exigen token en el enrutador. Las validaciones de cada flujo y de
 
 ## 4. Portal del solicitante
 
-Prefijo: `/portal-solicitante`. Todas las rutas requieren autenticación y el rol `solicitante`. Utilizan `ApplicantLayout`.
+Prefijo: `/portal-solicitante`. Estas rutas siguen declaradas en el frontend, pero el backend no crea cuentas de solicitantes y el Product Owner no exige autenticación tradicional para ellos. El flujo público funcional de consulta es `/seguimiento`, mediante número de solicitud y credencial privada. No presentar el portal autenticado como un flujo disponible hasta que exista una decisión funcional y un contrato de autenticación que lo respalden.
 
 | Ruta canónica | Página | Descripción |
 |---|---|---|
@@ -104,7 +105,7 @@ Cualquier ruta no reconocida vuelve a la página de inicio.
 | `frontend/src/routes/navigation.jsx` | Menú interno basado en el catálogo central. |
 | `frontend/src/layouts/ApplicantLayout.jsx` | Navegación del portal del solicitante. |
 | `frontend/src/layouts/InternalLayout.jsx` | Navegación del portal interno. |
-| `frontend/src/App.jsx` | Configura `BrowserRouter`. |
+| `frontend/src/App.jsx` | Configura `BrowserRouter`, escucha sesiones no autorizadas y revalida el token almacenado al iniciar. |
 
 ## 8. Mantenimiento
 

@@ -95,10 +95,6 @@ export default function LoginPage() {
             label="Contraseña"
             rules={[
               { required: true, message: "Escribe tu contraseña" },
-              {
-                min: 6,
-                message: "La contraseña debe tener al menos 6 caracteres",
-              },
             ]}
           >
             <Input.Password
@@ -120,11 +116,9 @@ export default function LoginPage() {
             Ingresar al portal
           </Button>
         </Form>
-        <p className="demo-note">
-          Modo local:Puedes usar cualquier contraseña
-          de 6 caracteres con un correo demo.
+        <p className="login-register-link">
+          ¿Necesitas solicitar un microcrédito? <Link to={ROUTES.newApplication}>Inicia tu solicitud sin crear una cuenta</Link>
         </p>
-        <p className="login-register-link">¿Todavía no tienes una cuenta? <Link to={ROUTES.register}>Crear mi registro solidario</Link></p>
       </Card>
     </main>
   );
