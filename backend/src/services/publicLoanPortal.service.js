@@ -5,7 +5,6 @@ import { httpError } from "../utils/httpError.js";
 const PAYABLE_STATUSES = new Set(["PENDING", "PARTIALLY_PAID", "OVERDUE"]);
 
 const scheduleFields = {
-  id: true,
   installment: true,
   scheduleVersion: true,
   isCurrent: true,
@@ -13,15 +12,13 @@ const scheduleFields = {
   principal: true,
   interest: true,
   totalDue: true,
-  balance: true,
   paidAmount: true,
-  paidAt: true,
   status: true
 };
 
 /**
  * Public projection of a loan portfolio, authorized only by the private
- * tracking credential. Never returns applicant PII or internal payment notes.
+ * tracking credential. Never returns applicant PII or internal record IDs.
  */
 export async function lookupPublicLoanPortal(prisma, {
   applicationNumber,
@@ -39,7 +36,6 @@ export async function lookupPublicLoanPortal(prisma, {
       trackingCredential: { select: { tokenHash: true, revokedAt: true } },
       loan: {
         select: {
-          id: true,
           loanNumber: true,
           principal: true,
           annualRate: true,
@@ -53,7 +49,7 @@ export async function lookupPublicLoanPortal(prisma, {
           payments: {
             where: { status: "CONFIRMED" },
             orderBy: { paymentDate: "desc" },
-            select: { id: true, amount: true, paymentDate: true, status: true }
+            select: { amount: true, paymentDate: true, status: true }
           }
         }
       }
@@ -88,7 +84,13 @@ export async function lookupPublicLoanPortal(prisma, {
       const outstanding = Math.max(0, item.totalDue - (item.paidAmount ?? 0));
       const overdueDays = outstanding > 0 ? Math.max(0, daysOverdue(item.dueDate, today)) : 0;
       return {
-        ...item,
+        installment: item.installment,
+        dueDate: item.dueDate,
+        principal: item.principal,
+        interest: item.interest,
+        totalDue: item.totalDue,
+        paidAmount: item.paidAmount ?? 0,
+        status: item.status,
         outstanding,
         overdueDays,
         displayStatus: overdueDays > 0 ? "OVERDUE" : item.status
@@ -105,7 +107,15 @@ export async function lookupPublicLoanPortal(prisma, {
     if (!historyByVersion.has(item.scheduleVersion)) {
       historyByVersion.set(item.scheduleVersion, []);
     }
-    historyByVersion.get(item.scheduleVersion).push(item);
+    historyByVersion.get(item.scheduleVersion).push({
+      installment: item.installment,
+      dueDate: item.dueDate,
+      principal: item.principal,
+      interest: item.interest,
+      totalDue: item.totalDue,
+      paidAmount: item.paidAmount ?? 0,
+      status: item.status
+    });
   }
 
   return {
@@ -118,7 +128,7 @@ export async function lookupPublicLoanPortal(prisma, {
       status: loan.status,
       disbursementDate: loan.disbursementDate,
       balance,
-      paidAmount: currentSchedule.reduce((sum, item) => sum + (item.paidAmount ?? 0), 0),
+      paidAmount: currentSchedule.reduce((sum, item) => sum + item.paidAmount, 0),
       nextInstallment: nextInstallment ? {
         installment: nextInstallment.installment,
         dueDate: nextInstallment.dueDate,
