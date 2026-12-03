@@ -9,6 +9,7 @@ import {
   ProfileOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 
 export { roleHome } from "./paths";
@@ -28,4 +29,5 @@ export const internalNavigation = [
   { key: ROUTES.internal.arrears, label: "Cartera en mora", icon: <AlertOutlined />, roles: ADMINISTRATIVE },
   { key: ROUTES.internal.audit, label: "Auditoría", icon: <ProfileOutlined />, roles: ADMINISTRATIVE },
   { key: ROUTES.internal.reports, label: "Reportes", icon: <BarChartOutlined />, roles: ["administrativo", "comite_supervisor"] },
+  { key: ROUTES.internal.users, label: "Usuarios internos", icon: <UserOutlined />, roles: ["ADMIN"] },
 ];
