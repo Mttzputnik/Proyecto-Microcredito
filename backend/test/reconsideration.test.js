@@ -89,8 +89,32 @@ test("el oficial diferente registra resultado y auditoría sin sobrescribir la s
   });
   assert.equal(result.status, "ACCEPTED");
   assert.equal(db.calls.updates[0].data.outcome, "ACCEPTED");
+  assert.equal(db.calls.appUpdates.length, 1);
+  assert.deepEqual(db.calls.appUpdates[0], {
+    where: { id: applicationId, status: "REJECTED" },
+    data: { status: "UNDER_REVIEW", assignedOfficerId: alternateOfficer, assignedAt: result.decidedAt }
+  });
+  assert.equal(result.applicationStatus, "UNDER_REVIEW");
+  assert.equal(result.assignedOfficerId, alternateOfficer);
+  assert.deepEqual(db.calls.audits.map((entry) => entry.action), [
+    "APPLICATION_STATUS_CHANGED", "APPLICATION_REASSIGNED", "APPLICATION_RECONSIDERATION_DECIDED"
+  ]);
+});
+
+test("confirmar el rechazo no cambia el estado ni reasigna la solicitud", async () => {
+  const db = fakeDb();
+  db.tx.reconsideration.findUnique = async () => ({
+    id: reconsiderationId, applicationId, originalOfficerId: originalOfficer,
+    assignedOfficerId: alternateOfficer, status: "PENDING_REVIEW"
+  });
+  const result = await decideReconsideration(db, {
+    reconsiderationId, actor: { id: alternateOfficer }, outcome: "UPHELD",
+    justification: "La evidencia aportada no modifica la decisión inicial."
+  });
+  assert.equal(result.status, "UPHELD");
+  assert.equal(result.applicationStatus, "REJECTED");
   assert.equal(db.calls.appUpdates.length, 0);
-  assert.equal(db.calls.audits[0].action, "APPLICATION_RECONSIDERATION_DECIDED");
+  assert.deepEqual(db.calls.audits.map((entry) => entry.action), ["APPLICATION_RECONSIDERATION_DECIDED"]);
 });
 
 test("rechaza una credencial privada incorrecta", async () => {
@@ -112,4 +136,5 @@ test("no permite resolver dos veces una reconsideración", async () => {
     justification: "Se confirma el rechazo original."
   }), (error) => error.status === 409);
   assert.equal(db.calls.updates.length, 0);
+  assert.equal(db.calls.appUpdates.length, 0);
 });
