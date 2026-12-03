@@ -13,6 +13,10 @@ export async function trackLoanApplication(credentials) {
   const response = await client.post("/solicitudes/seguimiento", credentials);
   return response.data.data;
 }
+export async function getPublicLoanPortal(credentials) {
+  const response = await client.post("/solicitudes/seguimiento/prestamo", credentials);
+  return response.data.data;
+}
 
 export const applicationService = {
   async list({ status, page = 1, limit = 20 } = {}) {
