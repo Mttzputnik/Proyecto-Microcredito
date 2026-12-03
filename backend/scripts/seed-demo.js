@@ -123,19 +123,24 @@ async function main() {
     applicationByNumber[item.number] = { application, applicant, officer };
     if (!existing) counts.applications += 1;
 
-    await prisma.applicationApplicantSnapshot.upsert({
-      where: { applicationId: application.id },
-      update: {},
-      create: {
-        applicationId: application.id, documentType: applicant.documentType, documentNumber: applicant.documentNumber,
-        firstName: applicant.firstName, lastName: applicant.lastName, birthDate: applicant.birthDate,
-        phone: applicant.phone, address: applicant.address, municipality: applicant.municipality,
-        residenceZone: applicant.residenceZone, occupation: applicant.occupation, activityDuration: applicant.activityDuration,
-        monthlyIncome: applicant.monthlyIncome, monthlyExpenses: applicant.monthlyExpenses,
-        dependents: applicant.dependents, hasExistingDebts: applicant.hasExistingDebts,
-        monthlyDebtPayments: applicant.monthlyDebtPayments
-      }
+    // ApplicationApplicantSnapshot es append-only: solo se crea si todavía no existe.
+    // Nunca usar upsert/update sobre este registro histórico.
+    const snapshotExists = await prisma.applicationApplicantSnapshot.findUnique({
+      where: { applicationId: application.id }
     });
+    if (!snapshotExists) {
+      await prisma.applicationApplicantSnapshot.create({
+        data: {
+          applicationId: application.id, documentType: applicant.documentType, documentNumber: applicant.documentNumber,
+          firstName: applicant.firstName, lastName: applicant.lastName, birthDate: applicant.birthDate,
+          phone: applicant.phone, address: applicant.address, municipality: applicant.municipality,
+          residenceZone: applicant.residenceZone, occupation: applicant.occupation, activityDuration: applicant.activityDuration,
+          monthlyIncome: applicant.monthlyIncome, monthlyExpenses: applicant.monthlyExpenses,
+          dependents: applicant.dependents, hasExistingDebts: applicant.hasExistingDebts,
+          monthlyDebtPayments: applicant.monthlyDebtPayments
+        }
+      });
+    }
 
     const token = trackingTokenFor(item.applicantKey);
     await prisma.applicationTrackingCredential.upsert({
