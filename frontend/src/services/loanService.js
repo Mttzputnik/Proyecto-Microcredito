@@ -5,6 +5,10 @@ export const loanService = {
     const response = await client.get("/prestamos", { params: { status, page, limit } });
     return response.data;
   },
+  async listApplicationsPendingFormalization() {
+    const response = await client.get("/prestamos/solicitudes-pendientes-formalizacion");
+    return response.data.data;
+  },
   async getById(id) {
     const response = await client.get(`/prestamos/${id}`);
     return response.data.data;

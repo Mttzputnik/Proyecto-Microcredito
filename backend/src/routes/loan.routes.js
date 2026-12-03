@@ -7,7 +7,7 @@ import {
   collectionActionSchema, disburseSchema, formalizeSchema, listLoansQuery, paymentSchema, writeOffSchema
 } from "../validators/finance.validator.js";
 import {
-  disburseLoan, formalizeLoan, listArrears, listArrearsAlerts, markAlertRead, refreshArrears, registerCollectionAction, registerPayment, writeOffLoan
+  disburseLoan, formalizeLoan, listApplicationsPendingFormalization, listArrears, listArrearsAlerts, markAlertRead, refreshArrears, registerCollectionAction, registerPayment, writeOffLoan
 } from "../services/loan.service.js";
 import { httpError, parseOrThrow, requireObjectId } from "../utils/httpError.js";
 import {
@@ -76,6 +76,11 @@ router.post("/:id/gestiones-cobro", authorize(...PERMISSIONS.manageLoans), async
   const payload = parseOrThrow(collectionActionSchema, req.body);
   const action = await registerCollectionAction(prisma, { loanId, ...payload, actor: req.user });
   res.status(201).json({ success: true, data: action });
+});
+
+router.get("/solicitudes-pendientes-formalizacion", authorize(...PERMISSIONS.manageLoans), async (_req, res) => {
+  const applications = await listApplicationsPendingFormalization(prisma);
+  res.json({ success: true, data: applications });
 });
 
 // GET /api/prestamos?status=ACTIVE&page=1&limit=20

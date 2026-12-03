@@ -8,6 +8,31 @@ import { writeAudit } from "./audit.service.js";
 
 const HOUR_MS = 60 * 60 * 1000;
 
+export async function listApplicationsPendingFormalization(prisma) {
+  const applications = await prisma.loanApplication.findMany({
+    where: { status: "APPROVED", loan: { is: null } },
+    orderBy: { updatedAt: "asc" },
+    select: {
+      id: true,
+      applicationNumber: true,
+      requestedAmount: true,
+      requestedTerm: true,
+      purpose: true,
+      updatedAt: true,
+      applicantSnapshot: {
+        select: { firstName: true, lastName: true, documentType: true, documentNumber: true }
+      },
+      applicant: {
+        select: { firstName: true, lastName: true, documentType: true, documentNumber: true }
+      }
+    }
+  });
+  return applications.map(({ applicantSnapshot, applicant, ...application }) => ({
+    ...application,
+    applicant: applicantSnapshot ?? applicant
+  }));
+}
+
 // Formaliza una solicitud APROBADA: crea el préstamo en PENDING_DISBURSEMENT (aún no hay desembolso).
 // La tasa sale de la política con que se evaluó la solicitud, no se escribe a mano (ADR-003).
 export async function formalizeLoan(prisma, { applicationId, actor }) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { disburseLoan, formalizeLoan, refreshArrears, registerCollectionAction, registerPayment, writeOffLoan } from "../src/services/loan.service.js";
+import { disburseLoan, formalizeLoan, listApplicationsPendingFormalization, refreshArrears, registerCollectionAction, registerPayment, writeOffLoan } from "../src/services/loan.service.js";
 import { evaluateApplication } from "../src/services/evaluation.service.js";
 import { createPolicyVersion, findActivePolicy } from "../src/services/policy.service.js";
 
@@ -74,6 +74,29 @@ function memoryDb({ status = "APPROVED", policy = { id: "p1", name: "Base", vers
 
 const actor = { id: "u1" };
 const actions = (db) => db.t.auditLog.map((a) => a.action);
+
+test("lista solicitudes aprobadas sin préstamo y prioriza sus datos originales del expediente", async () => {
+  let query;
+  const application = {
+    id: "app1",
+    applicationNumber: "MC-2026-ABC12345",
+    requestedAmount: 1_200_000,
+    requestedTerm: 6,
+    purpose: "EDUCATION",
+    updatedAt: new Date("2026-11-20T00:00:00Z"),
+    applicantSnapshot: { firstName: "Nombre", lastName: "Original", documentType: "CC", documentNumber: "123" },
+    applicant: { firstName: "Nombre", lastName: "Actualizado", documentType: "CC", documentNumber: "123" }
+  };
+  const result = await listApplicationsPendingFormalization({
+    loanApplication: {
+      findMany: async (args) => { query = args; return [application]; }
+    }
+  });
+  assert.deepEqual(query.where, { status: "APPROVED", loan: { is: null } });
+  assert.deepEqual(query.orderBy, { updatedAt: "asc" });
+  assert.equal(result[0].applicant.lastName, "Original");
+  assert.equal("applicantSnapshot" in result[0], false);
+});
 
 test("formalizar una solicitud aprobada crea el préstamo con la tasa de la política", async () => {
   const db = memoryDb();

@@ -60,6 +60,7 @@ La respuesta de la decisión incluye el resultado de reconsideración y el estad
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
 | GET | `/api/prestamos` | `readLoans` | Listar préstamos |
+| GET | `/api/prestamos/solicitudes-pendientes-formalizacion` | `manageLoans` | Listar solicitudes aprobadas sin préstamo para formalizar |
 | GET | `/api/prestamos/:id` | `readLoans` | Consultar préstamo, pagos y cronograma |
 | POST | `/api/prestamos` | `manageLoans` | Formalizar préstamo |
 | POST | `/api/prestamos/:id/desembolso` | `manageLoans` | Registrar desembolso y generar cronograma |
