@@ -2,95 +2,96 @@
 
 ## Convenciones
 
-- Base local habitual: `http://localhost:3001`.
-- Prefijo: `/api`.
-- Formato de intercambio: JSON.
-- Los endpoints protegidos usan `Authorization: Bearer <JWT>`.
-- Los permisos se verifican en el backend; ocultar una opción en frontend no sustituye autorización.
-- La lista se deriva de los routers montados en `backend/src/app.js`. Los parámetros de consulta y los esquemas completos de cada payload deben consultarse en los validadores y servicios correspondientes.
+- Base local: `http://localhost:3001`.
+- Prefijo común: `/api`.
+- Los nombres de recursos y acciones de las URL se expresan en español, en minúsculas y con guiones cuando corresponda.
+- Los identificadores dinámicos se representan como `:id`; los endpoints protegidos requieren `Authorization: Bearer <JWT>`.
+- La autorización se aplica en el backend mediante los permisos existentes. Este cambio de nomenclatura no modifica actores, permisos, reglas de negocio, payloads ni respuestas.
+- La fuente de verdad de los prefijos es `backend/src/app.js`; las rutas relativas están declaradas en `backend/src/routes`.
 
 ## Salud y autenticación
 
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
-| GET | `/api/health` | Público | Estado básico del servidor |
-| POST | `/api/auth/login` | Público + rate limit | Inicio de sesión |
-| GET | `/api/auth/me` | JWT | Usuario autenticado |
+| GET | `/api/health` | Público | Estado del servidor |
+| POST | `/api/autenticacion/iniciar-sesion` | Público + límite de intentos | Inicio de sesión |
+| GET | `/api/autenticacion/actual` | JWT | Consultar la sesión actual |
 
 ## Solicitantes y solicitudes
 
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
-| POST | `/api/applications` | Público + rate limit | Registrar solicitud y credencial de seguimiento |
-| POST | `/api/applications/track` | Público + rate limit | Consultar seguimiento con credencial |
-| GET | `/api/applicants` | `readApplicants` | Listar solicitantes permitidos |
-| GET | `/api/applicants/:id` | `readApplicants` | Consultar solicitante dentro del alcance autorizado |
-| PATCH | `/api/applicants/:id` | `editApplicants` | Ruta definida; el permiso actual no concede edición |
-| GET | `/api/applications` | `readApplications` | Listar expedientes permitidos |
-| GET | `/api/applications/:id` | `readApplications` | Detalle del expediente asignado |
-| PATCH | `/api/applications/:id/status` | `changeApplicationStatus` | Cambio de estado/decisión justificada |
-| PATCH | `/api/applications/:id/conditional-approval/verify` | `changeApplicationStatus` | Verificar condiciones |
-| GET | `/api/applications/:id/history` | `readApplications` | Historial limitado del expediente |
-| POST | `/api/applications/:id/evaluations` | `evaluateApplications` | Ejecutar evaluación |
-| GET | `/api/applications/:id/evaluations` | `readApplications` | Consultar evaluaciones |
-| POST | `/api/applications/:id/verifications/residence` | `evaluateApplications` | Registrar verificación de residencia |
+| POST | `/api/solicitudes` | Público + límite de intentos | Registrar una solicitud |
+| POST | `/api/solicitudes/seguimiento` | Público + límite de intentos + credencial privada | Consultar seguimiento |
+| GET | `/api/solicitantes` | `readApplicants` | Listar solicitantes dentro del alcance |
+| GET | `/api/solicitantes/:id` | `readApplicants` | Consultar solicitante |
+| PATCH | `/api/solicitantes/:id` | `editApplicants` | Editar datos permitidos; el permiso está vacío actualmente |
+| GET | `/api/solicitudes` | `readApplications` | Listar expedientes asignados |
+| GET | `/api/solicitudes/:id` | `readApplications` | Consultar expediente asignado |
+| PATCH | `/api/solicitudes/:id/estado` | `changeApplicationStatus` | Cambiar estado con justificación |
+| PATCH | `/api/solicitudes/:id/aprobacion-condicionada/verificar` | `changeApplicationStatus` | Verificar condiciones de aprobación |
+| GET | `/api/solicitudes/:id/historial` | `readApplications` | Consultar historial limitado |
+| POST | `/api/solicitudes/:id/evaluaciones` | `evaluateApplications` | Ejecutar evaluación |
+| GET | `/api/solicitudes/:id/evaluaciones` | `readApplications` | Consultar evaluaciones |
+| POST | `/api/solicitudes/:id/verificaciones/residencia` | `evaluateApplications` | Registrar verificación de residencia |
 
 ## Reconsideraciones
 
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
-| POST | `/api/reconsiderations` | Público + rate limit + credencial | Iniciar reconsideración |
-| GET | `/api/reconsiderations/assigned` | `readApplications` | Consultar reconsideraciones asignadas |
-| GET | `/api/reconsiderations/assigned/:id/documents/:documentId` | `readApplications` | Obtener documento autorizado |
-| PATCH | `/api/reconsiderations/:id/decision` | `changeApplicationStatus` | Registrar resultado justificado |
+| POST | `/api/reconsideraciones` | Público + límite de intentos + credencial privada | Presentar reconsideración |
+| GET | `/api/reconsideraciones/asignadas` | `readApplications` | Consultar reconsideraciones asignadas |
+| GET | `/api/reconsideraciones/asignadas/:id/documentos/:documentId` | `readApplications` | Descargar documento autorizado |
+| PATCH | `/api/reconsideraciones/:id/decision` | `changeApplicationStatus` | Registrar decisión |
 
 ## Políticas
 
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
-| GET | `/api/policies` | `readPolicies` | Listar políticas |
-| GET | `/api/policies/active` | `readPolicies` | Consultar política vigente |
-| POST | `/api/policies` | `managePolicies` | Crear versión de política |
-| GET | `/api/loans/restructuring-policies` | `readPolicies` | Consultar políticas de reestructuración |
-| POST | `/api/loans/restructuring-policies` | `managePolicies` | Crear política de reestructuración |
+| GET | `/api/politicas` | `readPolicies` | Listar políticas de crédito |
+| GET | `/api/politicas/vigente` | `readPolicies` | Consultar política vigente |
+| POST | `/api/politicas` | `managePolicies` | Crear una versión de política |
 
-## Préstamos, pagos, mora y reestructuración
+## Préstamos, pagos, mora y reestructuraciones
 
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
-| GET | `/api/loans` | `readLoans` | Listar préstamos |
-| GET | `/api/loans/:id` | `readLoans` | Consultar préstamo y cronogramas |
-| POST | `/api/loans` | `manageLoans` | Formalizar préstamo |
-| POST | `/api/loans/:id/disburse` | `manageLoans` | Registrar desembolso y generar cronograma |
-| POST | `/api/loans/:id/payments` | `registerPayments` | Registrar pago |
-| POST | `/api/loans/:id/refresh-arrears` | `manageLoans` | Actualización manual de mora |
-| GET | `/api/loans/arrears` | `readArrears` | Consultar cartera en mora |
-| GET | `/api/loans/alerts` | `readArrears` | Consultar alertas |
-| PATCH | `/api/loans/alerts/:id/read` | `manageLoans` | Marcar alerta como atendida/leída |
-| POST | `/api/loans/:id/collection-actions` | `manageLoans` | Registrar gestión de cobro |
-| POST | `/api/loans/:id/write-off` | `writeOffLoans` | Ruta existente; permiso sin roles autorizados |
-| GET | `/api/loans/restructurings` | `readRestructurings` | Listar reestructuraciones |
-| GET | `/api/loans/:id/restructurings` | `readRestructurings` | Historial de reestructuraciones del préstamo |
-| POST | `/api/loans/:id/restructurings` | `createRestructurings` | Solicitar reestructuración |
-| PATCH | `/api/loans/restructurings/:id/decision` | `decideRestructurings` | Aprobar/rechazar o escalar según política |
-| POST | `/api/loans/restructurings/:id/accept` | `acceptRestructurings` | Registrar aceptación y activar cuando corresponda |
+| GET | `/api/prestamos` | `readLoans` | Listar préstamos |
+| GET | `/api/prestamos/:id` | `readLoans` | Consultar préstamo, pagos y cronograma |
+| POST | `/api/prestamos` | `manageLoans` | Formalizar préstamo |
+| POST | `/api/prestamos/:id/desembolso` | `manageLoans` | Registrar desembolso y generar cronograma |
+| POST | `/api/prestamos/:id/pagos` | `registerPayments` | Registrar pago |
+| POST | `/api/prestamos/:id/actualizar-mora` | `manageLoans` | Actualizar mora manualmente |
+| GET | `/api/prestamos/mora` | `readArrears` | Consultar cartera en mora |
+| GET | `/api/prestamos/alertas` | `readArrears` | Consultar alertas |
+| PATCH | `/api/prestamos/alertas/:id/leida` | `manageLoans` | Marcar alerta como leída |
+| POST | `/api/prestamos/:id/gestiones-cobro` | `manageLoans` | Registrar gestión de cobro |
+| POST | `/api/prestamos/:id/castigo` | `writeOffLoans` | Registrar castigo; el permiso está vacío actualmente |
+| GET | `/api/prestamos/politicas-reestructuracion` | `readPolicies` | Consultar políticas de reestructuración |
+| POST | `/api/prestamos/politicas-reestructuracion` | `managePolicies` | Crear política de reestructuración |
+| GET | `/api/prestamos/reestructuraciones` | `readRestructurings` | Listar reestructuraciones |
+| GET | `/api/prestamos/:id/reestructuraciones` | `readRestructurings` | Consultar historial de reestructuración de un préstamo |
+| POST | `/api/prestamos/:id/reestructuraciones` | `createRestructurings` | Solicitar reestructuración |
+| PATCH | `/api/prestamos/reestructuraciones/:id/decision` | `decideRestructurings` | Registrar decisión |
+| POST | `/api/prestamos/reestructuraciones/:id/aceptacion` | `acceptRestructurings` | Registrar aceptación |
 
 ## Reportes, auditoría y usuarios
 
 | Método | Ruta | Acceso | Propósito |
 |---|---|---|---|
-| GET | `/api/reports` | `readPortfolioReports` | Reportes administrativos y agregados |
-| GET | `/api/audit` | `readAuditEvents` | Consulta detallada de auditoría |
-| GET | `/api/users` | Router de usuarios | Listar usuarios |
-| POST | `/api/users` | Router de usuarios | Crear usuario interno |
+| GET | `/api/reportes` | `readPortfolioReports` | Consultar reportes agregados |
+| GET | `/api/auditoria` | `readAuditEvents` | Consultar eventos detallados de auditoría |
+| GET | `/api/usuarios` | `manageUsers` | Listar usuarios internos |
+| POST | `/api/usuarios` | `manageUsers` | Crear usuario interno |
+
+## Compatibilidad y migración
+
+Las URL anteriores en inglés dejan de ser las rutas canónicas. Los consumidores deben actualizarse a los endpoints en español indicados en esta referencia. No se mantienen alias en inglés para evitar duplicar contratos y prolongar la mezcla de convenciones.
+
+Los nombres de propiedades JSON, parámetros de negocio, roles técnicos, permisos, modelos, servicios y nombres de archivos no se renombran como parte de esta refactorización: hacerlo implicaría cambios de contrato o de persistencia distintos a la nomenclatura de las URL.
 
 ## Respuestas y errores
 
-La aplicación responde con un objeto JSON que normalmente contiene `success`, `data` y/o `message`. Los errores de validación o negocio usan códigos HTTP 4xx; errores inesperados responden 500 con un mensaje genérico. El middleware global no debe filtrar detalles internos ni secretos.
+Las respuestas conservan el contrato JSON existente, normalmente con `success`, `data` y/o `message`. Los errores de validación o negocio usan códigos HTTP 4xx; los errores inesperados responden 500 con un mensaje genérico.
 
-## Notas
-
-- La ruta de usuarios debe revisarse junto con el middleware del router; no se debe asumir un permiso solo por aparecer en esta tabla.
-- El permiso de edición de solicitantes está vacío actualmente.
-- El permiso de castigo de préstamos está vacío porque el PO no asignó esa operación a un actor.
-- Para contratos exactos de request/response, revisar `backend/src/validators` y `backend/src/services`; esta referencia documenta rutas, no reemplaza un contrato OpenAPI.
+Para los esquemas completos de entrada y salida, consultar `backend/src/validators` y `backend/src/services`.
