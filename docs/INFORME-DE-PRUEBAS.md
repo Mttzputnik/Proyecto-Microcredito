@@ -1,0 +1,54 @@
+# Informe de pruebas y validación
+
+**Proyecto:** Plataforma de Microcrédito y Decisión de Préstamos  
+**Corte documental:** 3 de diciembre de 2026  
+**Propósito:** registrar evidencia reproducible de validación técnica y funcional.
+
+## Estado al crear este documento
+
+No se dispone en este corte de evidencia consolidada y verificable de una ejecución reciente de todas las pruebas, validaciones de Prisma y build del frontend sobre el estado actual de `main`.
+
+Por tanto:
+- La presencia de archivos de prueba no se interpreta como prueba ejecutada.
+- La integración de una PR no se interpreta como evidencia de build o pruebas locales satisfactorias.
+- Los estados de implementación de la [matriz de trazabilidad](MATRIZ-TRAZABILIDAD-PO.md) describen código integrado, no aceptación de pruebas.
+- No se registran resultados, fechas, versiones o entornos que no hayan sido observados.
+
+## Registro de ejecuciones
+
+Completar una fila por comando ejecutado. Adjuntar salida resumida o referencia a la evidencia conservada por el equipo.
+
+| Fecha y hora | Rama / commit | Entorno | Comando o escenario | Resultado | Evidencia / observaciones |
+|---|---|---|---|---|---|
+| Pendiente | Pendiente | Pendiente | Backend: `npm test` | No ejecutado en este corte | Registrar resumen y fallos |
+| Pendiente | Pendiente | Pendiente | Frontend: `npm run build` | No ejecutado en este corte | Registrar resultado |
+| Pendiente | Pendiente | Pendiente | Prisma: `npx prisma validate` | No ejecutado en este corte | Registrar resultado |
+| Pendiente | Pendiente | Pendiente | Prisma: `npx prisma generate` | No ejecutado en este corte | Registrar resultado |
+| Pendiente | Pendiente | Pendiente | PO-12: `node --test test/integration.flow.test.js` | Pendiente de autorización y entorno aislado | La prueba elimina la base de datos `_test` al finalizar |
+
+## Validaciones dirigidas sugeridas
+
+Ejecutar desde `backend`, según los cambios que se estén verificando:
+
+- Autenticación y autorización: pruebas de rutas, servicios y permisos.
+- Elegibilidad y políticas: pruebas de evaluación y validadores de política.
+- Reconsideración: pruebas de aceptación, rechazo confirmado, reasignación y conservación de decisión original.
+- Mora: límites de días, monitor y deduplicación de alertas.
+- Portal de cliente: seguimiento privado, consulta de préstamo y cronograma.
+- Reestructuración: validadores, dominio, permisos y conservación de cronogramas.
+- Auditoría: registro de eventos, consultas e inmutabilidad.
+
+Desde `frontend`, ejecutar `npm run build` después de cambios en la interfaz o sus dependencias.
+
+## Seguridad del entorno de pruebas
+
+- Revisar que `DATABASE_URL` apunte a la base de desarrollo prevista antes de ejecutar comandos que accedan a la base.
+- La prueba integrada PO-12 requiere `TEST_DATABASE_URL` apuntando a una base MongoDB aislada cuyo nombre termine en `_test`.
+- La prueba PO-12 elimina esa base al finalizar. No ejecutarla contra una base compartida, de desarrollo o producción y obtener autorización explícita antes de lanzarla.
+- No copiar valores de archivos `.env` al informe ni a la documentación.
+- No registrar tokens, contraseñas, datos personales ni credenciales en las evidencias.
+
+## Criterio para cerrar PO-12
+
+PO-12 solo debe marcarse como validado cuando se haya ejecutado el flujo integrado sobre una base aislada, se hayan revisado los resultados, se hayan resuelto o aceptado explícitamente los fallos y se haya conservado evidencia suficiente para reproducir la ejecución.
+
