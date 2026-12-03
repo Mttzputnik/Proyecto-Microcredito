@@ -13,7 +13,7 @@ export const reconsiderationService = {
     return response.data.data;
   },
   async downloadDocument(reconsiderationId, documentId) {
-    const response = await client.get(`/reconsideraciones/asignadas/${reconsiderationId}/documents/${documentId}`, {
+    const response = await client.get(`/reconsideraciones/asignadas/${reconsiderationId}/documentos/${documentId}`, {
       responseType: "blob",
     });
     return response.data;
