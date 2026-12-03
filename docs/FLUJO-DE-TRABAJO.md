@@ -7,7 +7,7 @@
 - `fix/nombre`: corrección.
 - `docs/nombre`: documentación.
 
-Crear ramas desde `main), salvo que el equipo acuerde explícitamente otra base. No trabajar directamente sobre `main`.
+Crear ramas desde `main`. salvo que el equipo acuerde explícitamente otra base. No trabajar directamente sobre `main`.
 
 ## Pull Requests
 

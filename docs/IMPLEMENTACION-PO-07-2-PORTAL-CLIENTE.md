@@ -56,7 +56,11 @@ La consulta se realiza desde `/seguimiento`. Tras validar las credenciales, la p
 - `frontend/src/services/applicationService.js`
 - `docs/API.md`
 
-## Validación requerida antes de integrar
+## Estado de integración
+
+La implementación fue integrada en `main` mediante la PR #48. La integración en la rama principal no acredita por sí sola que las pruebas o el build se hayan ejecutado correctamente en el entorno local actual.
+
+## Validación local pendiente
 
 Desde `backend`:
 
@@ -73,4 +77,4 @@ npm run build
 
 La suite de integración PO-12 debe ejecutarse únicamente contra una base MongoDB aislada cuyo nombre termine en `_test`. No ejecutar pruebas destructivas contra bases de desarrollo compartidas ni producción.
 
-La implementación está en una rama de trabajo y debe permanecer sin fusionar hasta confirmar las pruebas y el build.
+La implementación está integrada en `main`. La validación local indicada arriba permanece pendiente de evidencia; no se afirma que haya sido ejecutada.

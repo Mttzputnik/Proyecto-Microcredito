@@ -55,7 +55,7 @@ Ubicación: `backend/src`.
 - `routes`: endpoints HTTP y aplicación de permisos.
 - `services`: coordinación de casos de uso, transacciones y persistencia.
 - `domain`: reglas de evaluación, mora, finanzas, pagos, estados, roles, actores e inmutabilidad.
-- `middlewares`: autenticación, autorización, límites de frecuencia y validaciones compartidas.
+- `middleware`: autenticación, autorización, límites de frecuencia y validaciones compartidas.
 - `config/prisma.js`: cliente Prisma compartido.
 
 ## 3. Flujos principales
