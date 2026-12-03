@@ -42,10 +42,13 @@ function HistoricalSchedule({ version, installments }) {
   const columns = [
     { title: "Cuota", dataIndex: "installment", key: "installment" },
     { title: "Vencimiento", dataIndex: "dueDate", key: "dueDate", render: date },
+    { title: "Capital", dataIndex: "principal", key: "principal", render: cop },
+    { title: "Interés", dataIndex: "interest", key: "interest", render: cop },
     { title: "Valor", dataIndex: "totalDue", key: "totalDue", render: cop },
+    { title: "Abonado", dataIndex: "paidAmount", key: "paidAmount", render: cop },
     { title: "Estado histórico", dataIndex: "status", key: "status", render: (value) => statusLabels[value] || value }
   ];
-  return <div><p>Versión {version} · Cronograma sustituido por una reestructuración posterior.</p><Table rowKey="id" size="small" pagination={false} columns={columns} dataSource={installments} scroll={{ x: 500 }} /></div>;
+  return <div><p>Versión {version} · Cronograma sustituido por una reestructuración posterior.</p><Table rowKey="installment" size="small" pagination={false} columns={columns} dataSource={installments} scroll={{ x: 650 }} /></div>;
 }
 
 export default function PublicLoanPortalPanel({ data }) {
@@ -85,11 +88,11 @@ export default function PublicLoanPortalPanel({ data }) {
       {loan.nextInstallment?.overdueDays > 0 && <Alert type="warning" showIcon message={`Tu cuota presenta ${loan.nextInstallment.overdueDays} días de retraso.`} description="Comunícate con la cooperativa para recibir orientación sobre tu obligación." style={{ marginBottom: 16 }} />}
       <Card title="Cronograma vigente" style={{ marginBottom: 16 }}>
         {schedule.length
-          ? <Table rowKey="id" columns={scheduleColumns} dataSource={schedule} pagination={{ pageSize: 10, showSizeChanger: false }} scroll={{ x: 900 }} />
+          ? <Table rowKey="installment" columns={scheduleColumns} dataSource={schedule} pagination={{ pageSize: 10, showSizeChanger: false }} scroll={{ x: 900 }} />
           : <Empty description="El cronograma estará disponible cuando se registre el desembolso del crédito." />}
       </Card>
       <Card title="Historial de pagos confirmados" style={{ marginBottom: 16 }}>
-        <Table rowKey="id" columns={paymentColumns} dataSource={loan.payments || []} pagination={{ pageSize: 5, showSizeChanger: false }} locale={{ emptyText: "Todavía no hay pagos confirmados." }} />
+        <Table rowKey={(record, index) => `${record.paymentDate}-${record.amount}-${index}`} columns={paymentColumns} dataSource={loan.payments || []} pagination={{ pageSize: 5, showSizeChanger: false }} locale={{ emptyText: "Todavía no hay pagos confirmados." }} />
       </Card>
       {historyItems.length > 0 && <Card title="Cronogramas anteriores"><Collapse items={historyItems} /></Card>}
       <p style={{ color: "#667085", marginTop: 12 }}>La información corresponde al último registro disponible. Los pagos se reflejan cuando son confirmados por la cooperativa.</p>
