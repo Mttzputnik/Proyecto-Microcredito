@@ -2,7 +2,7 @@ import { ROUTES } from "../../routes/paths";
 import { useState } from "react";
 import { Alert, Button, Card, Form, Input, Result, Tag, Typography } from "antd";
 import { Link } from "react-router-dom";
-import { getPublicLoanPortal, trackLoanApplication } from "../../services/applicationService";
+import { getPublicLoanPortal } from "../../services/applicationService";
 import PublicLoanPortalPanel from "../../components/PublicLoanPortalPanel";
 
 const statusLabels = {
@@ -33,11 +33,8 @@ export default function TrackApplicationPage() {
       accessToken: values.accessToken.trim()
     };
     try {
-      const [status, financialPortal] = await Promise.all([
-        trackLoanApplication(credentials),
-        getPublicLoanPortal(credentials)
-      ]);
-      setResult(status);
+      const financialPortal = await getPublicLoanPortal(credentials);
+      setResult(financialPortal);
       setLoanPortal(financialPortal);
       form.setFieldValue("accessToken", "");
     } catch (requestError) {
