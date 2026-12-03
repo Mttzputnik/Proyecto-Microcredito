@@ -43,19 +43,19 @@ router.get("/:id", authorize(...PERMISSIONS.readApplications), async (req, res) 
   res.json({ success: true, data: { ...application, applicant: application.applicantSnapshot ?? application.applicant,
     allowedNextStatuses: applicationTransitions[application.status] ?? [] } });
 });
-router.patch("/:id/status", authorize(...PERMISSIONS.changeApplicationStatus), async (req, res) => {
+router.patch("/:id/estado", authorize(...PERMISSIONS.changeApplicationStatus), async (req, res) => {
   const applicationId = requireObjectId(req.params.id);
   const { status, justification, conditions, note } = parseOrThrow(changeStatusSchema, req.body);
   const result = await changeApplicationStatus(prisma, { applicationId, toStatus: status, actor: req.user, justification, conditions, note });
   res.json({ success: true, message: "Estado actualizado.", data: result });
 });
-router.patch("/:id/conditional-approval/verify", authorize(...PERMISSIONS.changeApplicationStatus), async (req, res) => {
+router.patch("/:id/aprobacion-condicionada/verificar", authorize(...PERMISSIONS.changeApplicationStatus), async (req, res) => {
   const applicationId = requireObjectId(req.params.id);
   const { notes } = parseOrThrow(verifyConditionalApprovalSchema, req.body);
   const result = await verifyConditionalApproval(prisma, { applicationId, actor: req.user, notes });
   res.json({ success: true, message: "Condiciones verificadas; solicitud habilitada para formalización.", data: result });
 });
-router.get("/:id/history", authorize(...PERMISSIONS.readApplications), async (req, res) => {
+router.get("/:id/historial", authorize(...PERMISSIONS.readApplications), async (req, res) => {
   const id = requireObjectId(req.params.id);
   const assigned = await prisma.loanApplication.findFirst({ where: { id, assignedOfficerId: req.user.id }, select: { id: true } });
   if (!assigned) throw httpError(404, "Solicitud no encontrada.");
