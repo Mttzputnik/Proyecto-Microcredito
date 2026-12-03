@@ -1,8 +1,7 @@
 # Implementación: políticas autorizadas, aprobaciones condicionadas y reglas financieras
 
-**Rama:** `feat/politicas-aprobacion-condicionada-reglas-financieras`  
-**Base:** `main`  
-**Estado:** implementación preparada; requiere validación local y aplicación del cambio de esquema antes de fusionar.
+**Integración:** PR #37, integrada en `main`.  
+**Estado:** implementación integrada; validación local dirigida y aplicación/verificación del esquema pendientes de evidencia en el entorno de desarrollo.
 
 ## 1. Políticas de crédito con autorización institucional
 
@@ -106,7 +105,7 @@ No se agregan fórmulas de interés de mora ni se asumen valores institucionales
 - `frontend/src/pages/internal/RiskEvaluationPage.jsx`: seguimiento y verificación de condiciones.
 - `frontend/src/pages/internal/RestructuringsPage.jsx`: captura de aprobación institucional.
 
-## 5. Aplicación local y validación
+## 5. Aplicación local y validación pendiente de evidencia
 
 Desde `backend`:
 
@@ -124,6 +123,6 @@ Desde `frontend`:
 npm run build
 ```
 
-`db push` incorpora el modelo nuevo y los campos opcionales de aprobación. No elimina ni sobrescribe decisiones, pagos o políticas existentes. Las políticas históricas que no tengan referencia/fecha quedan fuera de selección hasta que el analista publique una versión autorizada.
+`db push` aplica el modelo y los campos opcionales de aprobación en la base configurada. Ejecutarlo únicamente contra la base de desarrollo prevista, después de revisar `DATABASE_URL`. La integración de la PR no demuestra que estos comandos se hayan ejecutado en el entorno local actual. No elimina ni sobrescribe decisiones, pagos o políticas existentes. Las políticas históricas que no tengan referencia/fecha quedan fuera de selección hasta que el analista publique una versión autorizada.
 
 No se incluye ni se solicita ejecutar la suite de integración global PO-12.
