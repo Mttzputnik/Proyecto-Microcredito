@@ -96,3 +96,61 @@ test("muestra antecedentes de mora ya saldados sin convertirlos automáticamente
   assert.equal(result.indicators.internalHistory.hasActiveDelinquency, false);
   assert.equal(result.recommendation, RECOMMENDATIONS.SUPPORTS_APPROVAL);
 });
+
+test("falla la espera configurada usando el antecedente de mora saldada más reciente", () => {
+  const result = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 30 }, today,
+    ...completeEvidence,
+    internalHistory: {
+      ...completeEvidence.internalHistory,
+      previousDelinquencies: [
+        { settledAt: "2026-10-01T00:00:00.000Z" },
+        { settledAt: "2026-11-08T00:00:00.000Z" }
+      ]
+    }
+  });
+  const check = result.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD");
+
+  assert.equal(check.status, "FAIL");
+  assert.match(check.detail, /4; mínimo exigido: 30/);
+  assert.equal(result.recommendation, RECOMMENDATIONS.SUPPORTS_REJECTION);
+});
+
+test("cumple la espera configurada cuando no hay mora saldada o ya pasó el mínimo", () => {
+  const noHistory = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 30 }, today,
+    ...completeEvidence
+  });
+  const elapsedMinimum = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 30 }, today,
+    ...completeEvidence,
+    internalHistory: {
+      ...completeEvidence.internalHistory,
+      previousDelinquencies: [{ settledAt: "2026-10-13T23:59:00.000Z" }]
+    }
+  });
+
+  assert.equal(noHistory.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD").status, "PASS");
+  assert.equal(elapsedMinimum.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD").status, "PASS");
+  assert.match(elapsedMinimum.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD").detail, /30; mínimo exigido: 30/);
+});
+
+test("la política sin espera configurada conserva los criterios existentes", () => {
+  const result = evaluateWithCompleteEvidence({ applicant, application, policy: fullPolicy, today });
+
+  assert.equal(result.indicators.checks.length, 9);
+  assert.equal(result.indicators.checks.some((item) => item.code === "DELINQUENCY_WAIT_PERIOD"), false);
+});
+
+test("fechas de mora saldada no verificables no producen un cumplimiento falso", () => {
+  const result = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 0 }, today,
+    ...completeEvidence,
+    internalHistory: {
+      ...completeEvidence.internalHistory,
+      previousDelinquencies: [{ settledAt: "fecha-invalida" }]
+    }
+  });
+
+  assert.equal(result.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD").status, "NOT_EVALUABLE");
+});

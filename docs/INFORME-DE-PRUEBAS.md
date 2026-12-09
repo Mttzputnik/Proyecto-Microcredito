@@ -1,7 +1,7 @@
 # Informe de pruebas y validación
 
 **Proyecto:** Plataforma de Microcrédito y Decisión de Préstamos  
-**Corte documental:** 3 de diciembre de 2026  
+**Corte documental:** 9 de diciembre de 2026
 **Propósito:** registrar evidencia reproducible de validación técnica y funcional.
 
 ## Estado al crear este documento
@@ -20,11 +20,11 @@ Completar una fila por comando ejecutado. Adjuntar salida resumida o referencia 
 
 | Fecha y hora | Rama / commit | Entorno | Comando o escenario | Resultado | Evidencia / observaciones |
 |---|---|---|---|---|---|
-| Pendiente | Pendiente | Pendiente | Backend: `npm test` | No ejecutado en este corte | Registrar resumen y fallos |
+| 2026-12-09 | `sustentacion-andres-felipe-rios-castano` / cambios sin commit | Windows, Node.js 24.21.0, backend | Backend: `npm test` | 165 pruebas aprobadas, 0 fallidas | La integración PO-12 quedó omitida porque no se configuró `TEST_DATABASE_URL` con una base aislada `_test`. |
+| 2026-12-09 | `sustentacion-andres-felipe-rios-castano` / cambios sin commit | Prisma 6.19.3, backend | Prisma: `prisma validate` y `prisma generate` | Aprobados | Cliente generado desde el esquema actualizado. |
+| 2026-12-09 | `sustentacion-andres-felipe-rios-castano` / cambios sin commit | Colección local | Validación JSON de la colección Postman | Aprobada; solicitudes HTTP pendientes | La colección está lista para importar; todavía no se ha ejecutado contra una API conectada a base de datos. |
 | Pendiente | Pendiente | Pendiente | Frontend: `npm run build` | No ejecutado en este corte | Registrar resultado |
-| Pendiente | Pendiente | Pendiente | Prisma: `npx prisma validate` | No ejecutado en este corte | Registrar resultado |
-| Pendiente | Pendiente | Pendiente | Prisma: `npx prisma generate` | No ejecutado en este corte | Registrar resultado |
-| Pendiente | Pendiente | Pendiente | PO-12: `node --test test/integration.flow.test.js` | Pendiente de autorización y entorno aislado | La prueba elimina la base de datos `_test` al finalizar |
+| Pendiente | Pendiente | Base MongoDB aislada | PO-12: `node --test test/integration.flow.test.js` | Pendiente | Requiere `TEST_DATABASE_URL` con nombre terminado en `_test`; elimina esa base al finalizar |
 
 ## Validaciones dirigidas sugeridas
 
