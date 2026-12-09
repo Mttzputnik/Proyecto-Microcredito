@@ -208,7 +208,7 @@ export default function RiskEvaluationPage() {
                 </Card>;
               })()}
 
-              {policy && <><div className="card-heading"><div><span className="eyebrow">Política aplicada</span><h3>{policy.name}</h3></div><Tag color="green">Versión {policy.version}</Tag></div>
+              {policy && <><div className="card-heading"><div><span className="eyebrow">Política aplicada</span><h3>{policy.name}</h3></div><Tag color="green">Versión {policy.version}</Tag></div><Descriptions size="small" column={{ xs: 1, sm: 2 }} items={[{ key: "delinquencyWait", label: "Período mínimo de espera después de mora", children: policy.minimumDelinquencyWaitDays == null ? "No definido" : `${policy.minimumDelinquencyWaitDays} días` }]} />
                 <Typography.Paragraph className="policy-note"><SafetyCertificateOutlined /> La evaluación conserva la versión de política utilizada.</Typography.Paragraph></>}
               <JustificationBlock title="Observaciones del análisis">{evaluation.observations || "Sin observaciones adicionales."}</JustificationBlock>
             </>}

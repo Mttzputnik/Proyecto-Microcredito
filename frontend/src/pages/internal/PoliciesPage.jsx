@@ -78,6 +78,7 @@ export default function PoliciesPage() {
             { key: "age", label: "Edad mínima", children: active.minimumAge ?? "No definido" },
             { key: "amount", label: "Monto máximo", children: cop(active.maximumAmount) },
             { key: "term", label: "Plazo máximo", children: active.maximumTermMonths ? `${active.maximumTermMonths} meses` : "No definido" },
+            { key: "delinquencyWait", label: "Período mínimo de espera después de mora", children: active.minimumDelinquencyWaitDays == null ? "No definido" : `${active.minimumDelinquencyWaitDays} días` },
             { key: "ratio", label: "Máxima relación deuda/ingreso", children: active.maxDebtRatio == null ? "No definido" : `${(active.maxDebtRatio * 100).toFixed(1)} %` },
             { key: "rate", label: "Tasa anual", children: active.annualInterestRate == null ? "No definida" : `${active.annualInterestRate} %` },
             { key: "loans", label: "Préstamos simultáneos", children: active.maximumSimultaneousLoans ?? "No definido" },
@@ -101,6 +102,7 @@ export default function PoliciesPage() {
               <Col xs={24} md={8}><Form.Item name="maxDebtRatio" label="Máxima relación deuda/ingreso" rules={[{ required: true }]}><InputNumber min={0.01} max={1} step={0.01} style={{ width: "100%" }} /></Form.Item></Col>
               <Col xs={24} md={8}><Form.Item name="annualInterestRate" label="Tasa anual (%)" rules={[{ required: true }]}><InputNumber min={0} max={100} step={0.1} style={{ width: "100%" }} /></Form.Item></Col>
               <Col xs={24} md={8}><Form.Item name="maximumSimultaneousLoans" label="Máximo de préstamos simultáneos" rules={[{ required: true }]}><InputNumber min={0} max={100} precision={0} style={{ width: "100%" }} /></Form.Item></Col>
+              <Col xs={24} md={8}><Form.Item name="minimumDelinquencyWaitDays" label="Período mínimo de espera después de mora (días)" extra="Opcional. Si no aplica, déjalo vacío." rules={[{ validator: (_, value) => value == null || Number.isInteger(value) && value >= 0 ? Promise.resolve() : Promise.reject(new Error("Usa un número entero no negativo.")) }]}><InputNumber min={0} precision={0} step={1} style={{ width: "100%" }} placeholder="No definido" /></Form.Item></Col>
               <Col xs={24} md={12}><Form.Item name="allowedPurposes" label="Propósitos permitidos" rules={[{ required: true, type: "array", min: 1 }]}><Select mode="multiple" options={purposeOptions} /></Form.Item></Col>
               <Col xs={24} md={12}><Form.Item name="approvalReference" label="Referencia del acta o resolución aprobatoria" rules={[{ required: true, min: 5, max: 200 }]}><Input maxLength={200} /></Form.Item></Col>
               <Col xs={24} md={12}><Form.Item name="approvalDate" label="Fecha de aprobación institucional" rules={[{ required: true }]}><DatePicker style={{ width: "100%" }} /></Form.Item></Col>
