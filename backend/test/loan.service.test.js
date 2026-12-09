@@ -38,7 +38,13 @@ function memoryDb({ status = "APPROVED", policy = { id: "p1", name: "Base", vers
       },
       findMany: async ({ where } = {}) => t.loanApplication
         .filter((r) => r.applicantId === where?.applicantId && r.id !== where?.id?.not)
-        .map((r) => ({ ...r, loan: t.loan.find((l) => l.applicationId === r.id) ?? null }))
+        .map((r) => {
+          const loan = t.loan.find((l) => l.applicationId === r.id) ?? null;
+          return { ...r, loan: loan ? {
+            ...loan,
+            paymentSchedules: t.paymentSchedule.filter((schedule) => schedule.loanId === loan.id)
+          } : null };
+        })
     },
     loanDecision: { findFirst: async ({ where }) => t.loanDecision.filter((r) => match(r, where)).at(-1) ?? null },
     conditionalApproval: {
@@ -326,4 +332,67 @@ test("crear una política con el mismo nombre genera la versión siguiente y des
   assert.equal(db.t.creditPolicy[0].active, false);
   assert.ok(db.t.creditPolicy[0].effectiveUntil instanceof Date);
   assert.deepEqual(actions(db), ["POLICY_CREATED"]);
+});
+
+
+test("evaluar incorpora la mora saldada más reciente del historial y persiste el criterio", async () => {
+  const db = memoryDb({
+    status: "UNDER_REVIEW",
+    policy: {
+      id: "p1",
+      name: "Base con espera",
+      version: 4,
+      annualInterestRate: 24,
+      maximumAmount: 5_000_000,
+      minimumDelinquencyWaitDays: 30
+    }
+  });
+  const settledAt = new Date("2026-11-08T00:00:00.000Z");
+  db.t.loanApplication.push({
+    id: "app-previous",
+    applicantId: "ap1",
+    status: "PAID",
+    assignedOfficerId: null,
+    requestedAmount: 900_000,
+    requestedTerm: 6,
+    purpose: "EDUCATION",
+    applicant: db.t.loanApplication[0].applicant
+  });
+  db.t.loan.push({
+    id: "loan-previous",
+    applicationId: "app-previous",
+    loanNumber: "LN-HISTORY-001",
+    status: "PAID"
+  });
+  db.t.paymentSchedule.push({
+    id: "schedule-previous",
+    loanId: "loan-previous",
+    dueDate: new Date("2026-10-01T00:00:00.000Z"),
+    paidAt: settledAt,
+    totalDue: 100_000,
+    paidAmount: 100_000,
+    status: "PAID"
+  });
+
+  const evaluation = await evaluateApplication(db, {
+    applicationId: "app1",
+    actor,
+    now: new Date("2026-11-12T00:00:00.000Z")
+  });
+
+  const check = evaluation.indicators.checks.find(
+    (item) => item.code === "DELINQUENCY_WAIT_PERIOD"
+  );
+  assert.equal(check.status, "FAIL");
+  assert.match(check.detail, /4; mínimo exigido: 30/);
+  assert.equal(evaluation.result, "SUPPORTS_REJECTION");
+  assert.equal(evaluation.indicators.internalHistory.previousDelinquencyCount, 1);
+  assert.equal(
+    new Date(evaluation.indicators.internalHistory.previousDelinquencies[0].settledAt).toISOString(),
+    settledAt.toISOString()
+  );
+  assert.deepEqual(actions(db), ["RISK_EVALUATED"]);
+  assert.equal(db.t.riskEvaluation.at(-1).indicators.checks.find(
+    (item) => item.code === "DELINQUENCY_WAIT_PERIOD"
+  ).status, "FAIL");
 });

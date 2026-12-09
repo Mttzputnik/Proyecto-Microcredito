@@ -52,3 +52,36 @@ Desde `frontend`, ejecutar `npm run build` después de cambios en la interfaz o 
 
 PO-12 solo debe marcarse como validado cuando se haya ejecutado el flujo integrado sobre una base aislada, se hayan revisado los resultados, se hayan resuelto o aceptado explícitamente los fallos y se haya conservado evidencia suficiente para reproducir la ejecución.
 
+
+
+## Regresión de sustentación: espera después de mora saldada
+
+**Rama:** `sustentacion-mateo-pruebas`  
+**Alcance:** cambios de los PR #58 y #59 integrados en `main`.
+
+Se añadieron escenarios automatizados para:
+
+- Cumplimiento exacto del mínimo de días configurado.
+- Incumplimiento cuando falta un día para completar la espera.
+- Fecha futura de mora saldada, que debe quedar como no evaluable y requerir revisión manual.
+- Política con espera de cero días.
+- Orden cronológico descendente de los antecedentes de mora saldada.
+- Integración del historial de pagos con `evaluateApplication`, persistencia del criterio en la evaluación y registro de auditoría.
+
+**Archivos cubiertos:**
+
+- `backend/test/evaluation.test.js`
+- `backend/test/internalHistory.test.js`
+- `backend/test/loan.service.test.js`
+
+**Ejecución pendiente:** estos casos fueron incorporados a la rama, pero todavía deben ejecutarse en un entorno local. Desde `backend`:
+
+```bash
+node --test test/evaluation.test.js
+node --test test/internalHistory.test.js
+node --test test/policy.validator.test.js
+node --test test/loan.service.test.js
+npm test
+```
+
+Registrar aquí los resultados reales después de ejecutar los comandos. No se considera aprobada la suite por el solo hecho de haber añadido los casos.

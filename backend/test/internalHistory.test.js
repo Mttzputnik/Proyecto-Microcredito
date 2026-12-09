@@ -26,3 +26,36 @@ test("identifica cuotas saldadas después del vencimiento y calcula días calend
 test("devuelve una lista vacía cuando no existen antecedentes", () => {
   assert.deepEqual(extractPreviousDelinquencies([]), []);
 });
+
+
+test("ordena las moras saldadas desde la más reciente", () => {
+  const loans = [
+    {
+      id: "loan-1",
+      loanNumber: "MC-001",
+      paymentSchedules: [{
+        dueDate: "2026-07-01T00:00:00.000Z",
+        paidAt: "2026-07-15T00:00:00.000Z",
+        totalDue: 100,
+        paidAmount: 100,
+        status: "PAID"
+      }]
+    },
+    {
+      id: "loan-2",
+      loanNumber: "MC-002",
+      paymentSchedules: [{
+        dueDate: "2026-08-01T00:00:00.000Z",
+        paidAt: "2026-08-20T00:00:00.000Z",
+        totalDue: 100,
+        paidAmount: 100,
+        status: "PAID"
+      }]
+    }
+  ];
+
+  const result = extractPreviousDelinquencies(loans);
+  assert.equal(result.length, 2);
+  assert.equal(result[0].loanNumber, "MC-002");
+  assert.equal(result[1].loanNumber, "MC-001");
+});

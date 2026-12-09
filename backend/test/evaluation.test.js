@@ -154,3 +154,59 @@ test("fechas de mora saldada no verificables no producen un cumplimiento falso",
 
   assert.equal(result.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD").status, "NOT_EVALUABLE");
 });
+
+
+test("la espera cumple exactamente en el límite de días configurado", () => {
+  const result = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 30 }, today,
+    ...completeEvidence,
+    internalHistory: {
+      ...completeEvidence.internalHistory,
+      previousDelinquencies: [{ settledAt: "2026-10-13T00:00:00.000Z" }]
+    }
+  });
+  const check = result.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD");
+  assert.equal(check.status, "PASS");
+  assert.match(check.detail, /30; mínimo exigido: 30/);
+});
+
+test("la espera falla cuando falta un día para cumplir el mínimo", () => {
+  const result = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 30 }, today,
+    ...completeEvidence,
+    internalHistory: {
+      ...completeEvidence.internalHistory,
+      previousDelinquencies: [{ settledAt: "2026-10-14T00:00:00.000Z" }]
+    }
+  });
+  const check = result.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD");
+  assert.equal(check.status, "FAIL");
+  assert.match(check.detail, /29; mínimo exigido: 30/);
+});
+
+test("una fecha futura de mora saldada requiere revisión manual", () => {
+  const result = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 30 }, today,
+    ...completeEvidence,
+    internalHistory: {
+      ...completeEvidence.internalHistory,
+      previousDelinquencies: [{ settledAt: "2026-12-01T00:00:00.000Z" }]
+    }
+  });
+  const check = result.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD");
+  assert.equal(check.status, "NOT_EVALUABLE");
+  assert.equal(result.recommendation, RECOMMENDATIONS.MANUAL_REVIEW);
+});
+
+test("una espera de cero días permite una mora saldada en la fecha actual", () => {
+  const result = evaluate({
+    applicant, application, policy: { ...fullPolicy, minimumDelinquencyWaitDays: 0 }, today,
+    ...completeEvidence,
+    internalHistory: {
+      ...completeEvidence.internalHistory,
+      previousDelinquencies: [{ settledAt: "2026-11-12T00:00:00.000Z" }]
+    }
+  });
+  const check = result.indicators.checks.find((item) => item.code === "DELINQUENCY_WAIT_PERIOD");
+  assert.equal(check.status, "PASS");
+});
