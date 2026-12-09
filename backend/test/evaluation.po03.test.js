@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluate, RECOMMENDATIONS } from "./evaluation.js";
+import { evaluate, RECOMMENDATIONS } from "../src/domain/evaluation.js";
 const today = new Date("2026-11-23T12:00:00.000Z");
 const applicant = { birthDate: new Date("1990-01-01T00:00:00.000Z"), monthlyIncome: 3000000, monthlyExpenses: 1200000, monthlyDebtPayments: 200000 };
 const application = { requestedAmount: 2000000, requestedTerm: 12, purpose: "negocio" };
