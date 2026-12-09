@@ -19,10 +19,16 @@ const completePolicy = {
 
 test("una política nueva exige todos los límites y la referencia de aprobación", () => {
   assert.equal(policySchema.safeParse(completePolicy).success, true);
+  assert.equal(policySchema.safeParse({ ...completePolicy, minimumDelinquencyWaitDays: 0 }).success, true);
   const { approvalReference, ...withoutReference } = completePolicy;
   assert.equal(policySchema.safeParse(withoutReference).success, false);
   const { maximumAmount, ...withoutLimit } = completePolicy;
   assert.equal(policySchema.safeParse(withoutLimit).success, false);
+});
+
+test("la espera opcional desde una mora saldada solo acepta enteros no negativos", () => {
+  assert.equal(policySchema.safeParse({ ...completePolicy, minimumDelinquencyWaitDays: -1 }).success, false);
+  assert.equal(policySchema.safeParse({ ...completePolicy, minimumDelinquencyWaitDays: 1.5 }).success, false);
 });
 
 test("una política antigua incompleta no puede considerarse lista para evaluación", () => {

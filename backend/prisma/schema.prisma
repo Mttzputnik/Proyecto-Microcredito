@@ -75,26 +75,27 @@ model LoanApplication {
 }
 
 model CreditPolicy {
-  id                       String           @id @default(auto()) @map("_id") @db.ObjectId
-  name                     String
-  version                  Int
-  description              String?
-  minimumAge               Int?
-  maximumAmount            Float?
-  maximumTermMonths        Int?
-  maxDebtRatio             Float?
-  annualInterestRate       Float?
-  maximumSimultaneousLoans Int?
-  allowedPurposes          String[]         @default([])
-  requireVerifiedResidence Boolean          @default(true)
-  approvalReference        String?
-  approvalDate             DateTime?
-  effectiveFrom            DateTime
-  effectiveUntil           DateTime?
-  active                   Boolean          @default(true)
-  evaluations              RiskEvaluation[]
-  createdAt                DateTime         @default(now())
-  updatedAt                DateTime         @updatedAt
+  id                         String           @id @default(auto()) @map("_id") @db.ObjectId
+  name                       String
+  version                    Int
+  description                String?
+  minimumAge                 Int?
+  maximumAmount              Float?
+  maximumTermMonths          Int?
+  maxDebtRatio               Float?
+  annualInterestRate         Float?
+  maximumSimultaneousLoans   Int?
+  minimumDelinquencyWaitDays Int?
+  allowedPurposes            String[]         @default([])
+  requireVerifiedResidence   Boolean          @default(true)
+  approvalReference          String?
+  approvalDate               DateTime?
+  effectiveFrom              DateTime
+  effectiveUntil             DateTime?
+  active                     Boolean          @default(true)
+  evaluations                RiskEvaluation[]
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
 
   @@unique([name, version])
 }

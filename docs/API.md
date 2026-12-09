@@ -55,6 +55,8 @@ La respuesta de la decisión incluye el resultado de reconsideración y el estad
 | GET | `/api/politicas/vigente` | `readPolicies` | Consultar política vigente |
 | POST | `/api/politicas` | `managePolicies` | Crear una versión de política |
 
+Al crear una política, `minimumDelinquencyWaitDays` es opcional y acepta únicamente enteros no negativos. Si está definido, la evaluación agrega el criterio `DELINQUENCY_WAIT_PERIOD`, que compara los días calendario desde la última mora saldada con el mínimo configurado. Sin antecedentes de mora saldada, el criterio se cumple; si el parámetro se omite, la evaluación conserva los criterios anteriores.
+
 ## Préstamos, pagos, mora y reestructuraciones
 
 | Método | Ruta | Acceso | Propósito |

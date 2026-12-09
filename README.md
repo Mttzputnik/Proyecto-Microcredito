@@ -92,6 +92,7 @@ Proyecto-Microcredito/
 | [Implementación PO-05](docs/IMPLEMENTACION-PO-05-RECONSIDERACION.md) | Flujo, transiciones y auditoría de reconsideraciones |
 | [Seguridad y permisos](docs/SEGURIDAD-Y-PERMISOS.md) | Roles, permisos y límites |
 | [Informe de pruebas](docs/INFORME-DE-PRUEBAS.md) | Registro de ejecuciones y validaciones pendientes |
+| [Pruebas de Postman - Parte 1](docs/PRUEBAS-POSTMAN-PARTE-1.md) | Guía y colección para validar la espera por mora saldada |
 | [Decisiones de arquitectura](docs/DECISIONES-ARQUITECTURA.md) | ADR y límites técnicos |
 | [Flujo de trabajo](docs/FLUJO-DE-TRABAJO.md) | Ramas, PR y revisión |
 

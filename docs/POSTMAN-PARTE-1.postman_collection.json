@@ -1,0 +1,256 @@
+{
+  "info": {
+    "_postman_id": "71cc8ab3-8144-47e1-a876-9ecfa1130d7d",
+    "name": "Microcredito - Parte 1 politica y evaluacion",
+    "description": "Pruebas HTTP para el periodo minimo desde la ultima mora saldada. Usa una base local de desarrollo y datos ficticios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Iniciar sesion como analista de riesgo",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{riskEmail}}\",\n  \"password\": \"{{riskPassword}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/autenticacion/iniciar-sesion"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Analista inicia sesion correctamente', function () { pm.response.to.have.status(200); });",
+            "pm.collectionVariables.set('riskToken', pm.response.json().data.token);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "02 - Crear politica con espera de 30 dias",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{riskToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{policyName}}\",\n  \"minimumAge\": 18,\n  \"maximumAmount\": 5000000,\n  \"maximumTermMonths\": 24,\n  \"maxDebtRatio\": 0.4,\n  \"annualInterestRate\": 24,\n  \"maximumSimultaneousLoans\": 2,\n  \"minimumDelinquencyWaitDays\": 30,\n  \"allowedPurposes\": [\"negocio\", \"herramientas\", \"estudio\", \"hogar\", \"otro\"],\n  \"requireVerifiedResidence\": true,\n  \"approvalReference\": \"ACTA-POSTMAN-01\",\n  \"approvalDate\": \"{{approvalDate}}\",\n  \"effectiveFrom\": \"{{effectiveFrom}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/politicas"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const now = new Date().toISOString();",
+              "pm.collectionVariables.set('approvalDate', now);",
+              "pm.collectionVariables.set('effectiveFrom', now);",
+              "pm.collectionVariables.set('policyName', 'Postman espera ' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Politica con espera se crea', function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json().data;",
+              "pm.collectionVariables.set('policyId', data.id);",
+              "pm.test('La politica conserva el minimo configurado', function () { pm.expect(data.minimumDelinquencyWaitDays).to.eql(30); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Rechazar politica con espera negativa",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{riskToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Politica negativa Postman\",\n  \"minimumAge\": 18,\n  \"maximumAmount\": 5000000,\n  \"maximumTermMonths\": 24,\n  \"maxDebtRatio\": 0.4,\n  \"annualInterestRate\": 24,\n  \"maximumSimultaneousLoans\": 2,\n  \"minimumDelinquencyWaitDays\": -1,\n  \"allowedPurposes\": [\"negocio\"],\n  \"requireVerifiedResidence\": true,\n  \"approvalReference\": \"ACTA-POSTMAN-NEG\",\n  \"approvalDate\": \"{{approvalDate}}\",\n  \"effectiveFrom\": \"{{effectiveFrom}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/politicas"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Una espera negativa se rechaza con 400', function () { pm.response.to.have.status(400); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "04 - Crear politica sin parametro opcional",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{riskToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{legacyPolicyName}}\",\n  \"minimumAge\": 18,\n  \"maximumAmount\": 5000000,\n  \"maximumTermMonths\": 24,\n  \"maxDebtRatio\": 0.4,\n  \"annualInterestRate\": 24,\n  \"maximumSimultaneousLoans\": 2,\n  \"allowedPurposes\": [\"negocio\"],\n  \"requireVerifiedResidence\": true,\n  \"approvalReference\": \"ACTA-POSTMAN-02\",\n  \"approvalDate\": \"{{approvalDate}}\",\n  \"effectiveFrom\": \"{{effectiveFrom}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/politicas"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('legacyPolicyName', 'Postman sin espera ' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Politica sin parametro opcional se crea', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('legacyPolicyId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Iniciar sesion como oficial de credito",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{officerEmail}}\",\n  \"password\": \"{{officerPassword}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/autenticacion/iniciar-sesion"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Oficial inicia sesion correctamente', function () { pm.response.to.have.status(200); });",
+            "pm.collectionVariables.set('officerToken', pm.response.json().data.token);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "06 - Buscar solicitud asignada en revision",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{officerToken}}" }],
+        "url": "{{baseUrl}}/api/solicitudes?status=UNDER_REVIEW&limit=50"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Se consultan solicitudes en revision del oficial', function () { pm.response.to.have.status(200); });",
+            "const applications = pm.response.json().data;",
+            "const requestedId = pm.collectionVariables.get('applicationId');",
+            "const noHistoryDemo = applications.find((item) => item.applicationNumber === 'MC-DEMO-2026-0001');",
+            "const application = requestedId ? applications.find((item) => item.id === requestedId) : noHistoryDemo || applications[0];",
+            "pm.test('Hay una solicitud UNDER_REVIEW asignada para evaluar', function () { pm.expect(application, 'Define applicationId o prepara una solicitud asignada en UNDER_REVIEW').to.exist; });",
+            "if (application) pm.collectionVariables.set('applicationId', application.id);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "07 - Evaluar solicitud con espera configurada",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{officerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"policyId\": \"{{policyId}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/solicitudes/{{applicationId}}/evaluaciones"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Evaluacion creada', function () { pm.response.to.have.status(201); });",
+            "const check = pm.response.json().data.indicators.checks.find((item) => item.code === 'DELINQUENCY_WAIT_PERIOD');",
+            "pm.test('La evaluacion incluye el criterio nuevo y su detalle', function () { pm.expect(check).to.exist; pm.expect(check.detail).to.include('mínimo exigido'); pm.expect(['PASS', 'FAIL']).to.include(check.status); });",
+            "const expected = pm.collectionVariables.get('expectedWaitStatus');",
+            "if (expected) pm.test('El estado coincide con el escenario preparado', function () { pm.expect(check.status).to.eql(expected); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "08 - Evaluar solicitud con politica sin espera",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{officerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"policyId\": \"{{legacyPolicyId}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/solicitudes/{{applicationId}}/evaluaciones"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Evaluacion con politica anterior creada', function () { pm.response.to.have.status(201); });",
+            "const checks = pm.response.json().data.indicators.checks;",
+            "pm.test('Al omitir el parametro no se agrega el criterio nuevo', function () { pm.expect(checks.some((item) => item.code === 'DELINQUENCY_WAIT_PERIOD')).to.eql(false); });"
+          ]
+        }
+      }]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "riskEmail", "value": "demo.riesgo@microcredito.local" },
+    { "key": "riskPassword", "value": "DemoMicrocredito2026!" },
+    { "key": "officerEmail", "value": "demo.oficial1@microcredito.local" },
+    { "key": "officerPassword", "value": "DemoMicrocredito2026!" },
+    { "key": "riskToken", "value": "" },
+    { "key": "officerToken", "value": "" },
+    { "key": "approvalDate", "value": "" },
+    { "key": "effectiveFrom", "value": "" },
+    { "key": "policyName", "value": "" },
+    { "key": "policyId", "value": "" },
+    { "key": "legacyPolicyName", "value": "" },
+    { "key": "legacyPolicyId", "value": "" },
+    { "key": "applicationId", "value": "" },
+    { "key": "expectedWaitStatus", "value": "PASS" }
+  ]
+}

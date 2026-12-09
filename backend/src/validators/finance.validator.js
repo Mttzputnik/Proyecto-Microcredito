@@ -11,6 +11,7 @@ export const policySchema = z.object({
   maxDebtRatio: z.number().gt(0).max(1, "Es una fracción: 0.4 significa 40 %."),
   annualInterestRate: z.number().min(0).max(100, "Es un porcentaje anual: 24 significa 24 %."),
   maximumSimultaneousLoans: z.number().int().min(0).max(100),
+  minimumDelinquencyWaitDays: z.number().int().min(0).optional(),
   allowedPurposes: z.array(allowedPurpose).min(1),
   requireVerifiedResidence: z.boolean().default(true),
   approvalReference: z.string().trim().min(5).max(200),

@@ -12,8 +12,15 @@ export function ageInYears(birthDate, today = new Date()) {
   if (beforeBirthday) age -= 1;
   return age;
 }
+const DAY_MS = 24 * 60 * 60 * 1000;
 const isSet = (value) => value !== null && value !== undefined;
 const round4 = (value) => Math.round(value * 10000) / 10000;
+function utcDay(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
 
 export function evaluate({ applicant, application, policy, internalHistory = {}, residenceVerification = null, today = new Date() }) {
   const checks = [];
@@ -77,6 +84,35 @@ export function evaluate({ applicant, application, policy, internalHistory = {},
       : "No se encontraron cuotas vencidas con saldo pendiente en préstamos internos.");
   else addCheck("INTERNAL_DELINQUENCY", "Mora interna activa", "NOT_EVALUABLE", "No fue posible consultar el historial de obligaciones internas.");
 
+  const previousDelinquencies = Array.isArray(internalHistory.previousDelinquencies)
+    ? internalHistory.previousDelinquencies
+    : [];
+  if (isSet(policy.minimumDelinquencyWaitDays)) {
+    const minimumDays = policy.minimumDelinquencyWaitDays;
+    if (!Number.isInteger(minimumDays) || minimumDays < 0) {
+      addCheck("DELINQUENCY_WAIT_PERIOD", "Espera tras mora saldada", "NOT_EVALUABLE",
+        "El mínimo de días de espera configurado no es válido.");
+    } else if (previousDelinquencies.length === 0) {
+      addCheck("DELINQUENCY_WAIT_PERIOD", "Espera tras mora saldada", "PASS",
+        `Sin antecedentes de mora saldada; mínimo exigido: ${minimumDays} días.`);
+    } else {
+      const settledDays = previousDelinquencies.map((item) => utcDay(item?.settledAt));
+      const latestSettledDay = settledDays.length && settledDays.every((day) => day !== null)
+        ? Math.max(...settledDays)
+        : null;
+      const todayDay = utcDay(today);
+      if (latestSettledDay === null || todayDay === null || latestSettledDay > todayDay) {
+        addCheck("DELINQUENCY_WAIT_PERIOD", "Espera tras mora saldada", "NOT_EVALUABLE",
+          "No hay fecha de pago verificable para la última mora saldada.");
+      } else {
+        const daysElapsed = Math.floor((todayDay - latestSettledDay) / DAY_MS);
+        addCheck("DELINQUENCY_WAIT_PERIOD", "Espera tras mora saldada",
+          daysElapsed >= minimumDays ? "PASS" : "FAIL",
+          `Días transcurridos desde última mora saldada: ${daysElapsed}; mínimo exigido: ${minimumDays}.`);
+      }
+    }
+  }
+
   const recommendation = checks.some((c) => c.status === "FAIL") ? RECOMMENDATIONS.SUPPORTS_REJECTION
     : checks.length === 0 || checks.some((c) => c.status === "NOT_EVALUABLE") ? RECOMMENDATIONS.MANUAL_REVIEW
     : RECOMMENDATIONS.SUPPORTS_APPROVAL;
@@ -98,8 +134,8 @@ export function evaluate({ applicant, application, policy, internalHistory = {},
         previousRejectedApplications: internalHistory.previousRejectedApplications ?? null,
         historicalLoans: internalHistory.historicalLoans ?? null,
         hasActiveDelinquency: internalHistory.hasActiveDelinquency ?? null,
-        previousDelinquencyCount: Array.isArray(internalHistory.previousDelinquencies) ? internalHistory.previousDelinquencies.length : 0,
-        previousDelinquencies: Array.isArray(internalHistory.previousDelinquencies) ? internalHistory.previousDelinquencies : [] },
+        previousDelinquencyCount: previousDelinquencies.length,
+        previousDelinquencies },
       residenceVerification: residenceVerification ? { verified: residenceVerification.verified,
         notes: residenceVerification.notes, verifiedAt: residenceVerification.verifiedAt } : null,
       checks
